@@ -33,12 +33,19 @@ const LoginForm = ({ onLogin, loading, error }: LoginFormProps) => {
   };
 
   return (
-    <div className={"flex flex-col gap-6 p-10"}>
-      <Card className="flex p-24 max-w-150">
+    <div className={"flex flex-col gap-6 p-10 "}>
+      <Card className="flex p-15 max-w-120 mx-auto w-full">
         <CardHeader className="text-left">
-          <img src={logo} alt="Mawtin Estates" />
-          <CardTitle className="text-xl">Sign in</CardTitle>
-          <CardDescription>
+          <img
+            src={logo}
+            alt="Mawtin Estates"
+            width={150}
+            height={150}
+            className="pb-2"
+          />
+
+          <CardTitle className="text-2xl font-bold">Sign in</CardTitle>
+          <CardDescription className="text-[14px]">
             Access is by invitation only. Contact your administrator
           </CardDescription>
         </CardHeader>
@@ -52,7 +59,6 @@ const LoginForm = ({ onLogin, loading, error }: LoginFormProps) => {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -61,12 +67,6 @@ const LoginForm = ({ onLogin, loading, error }: LoginFormProps) => {
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a>
                 </div>
                 <Input
                   id="password"
@@ -78,12 +78,13 @@ const LoginForm = ({ onLogin, loading, error }: LoginFormProps) => {
               </Field>
               <Field>
                 {error && <p>{error}</p>}
-                <Button type="submit" disabled={loading}>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className={"p-3 bg-[#0B4F4A]"}
+                >
                   {loading ? "Singing in..." : "Login"}
                 </Button>
-                <FieldDescription className="text-center">
-                  Don&apos;t have an account? <a href="#">Sign up</a>
-                </FieldDescription>
               </Field>
             </FieldGroup>
           </form>
