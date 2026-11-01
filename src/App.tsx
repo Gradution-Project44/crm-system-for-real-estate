@@ -1,9 +1,13 @@
-import Login from "./components/pages/Login";
+import { RouterProvider } from "react-router";
+import router from "./router";
+import AuthProvider from "./context/AuthProvider";
 
 function App() {
   return (
     <>
-      <Login />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </>
   );
 }
