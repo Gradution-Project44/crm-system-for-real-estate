@@ -22,7 +22,7 @@
   --heading: system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-  /* font: 18px var(--sans); */
+  font: 18px var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
   color: var(--text);
@@ -101,7 +101,7 @@
   :root {
     --text: #9ca3af;
     --text-h: #f3f4f6;
-    /* --bg: #16171d; */
+    --bg: #16171d;
     --border: #2e303a;
     --code-bg: #1f2028;
     --accent: #c084fc;
@@ -117,17 +117,16 @@
   }
 }
 
-/* #root {
-  width: 100%;
+#root {
   max-width: 100%;
   margin: 0 auto;
   text-align: left;
-  border-inline: 1px solid var(--border);
+  /* border-inline: 1px solid var(--border); */
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-}  */
+}
 
 body {
   margin: 0;
