@@ -1,4 +1,3 @@
-import { supabase } from "@/lib/supabaseClient";
 import markLogo from "@/assets/mawtin-mark.svg";
 import fullLogo from "@/assets/mawtin-logo.svg";
 import {
@@ -84,7 +83,6 @@ const Navbar = () => {
           </NavLink>
         </li>
       </ul>
-      <button onClick={() => supabase.auth.signOut()}>Logout</button>
     </nav>
   );
 };

@@ -1,5 +1,11 @@
+import DataTable from "../shared/DataTable";
+
 const Clients = () => {
-  return <div>Clients</div>;
+  return (
+    <div>
+      <DataTable />
+    </div>
+  );
 };
 
 export default Clients;
