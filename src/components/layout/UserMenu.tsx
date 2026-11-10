@@ -32,7 +32,10 @@ export function UserMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => supabase.auth.signOut()}>
+        <DropdownMenuItem
+          className="bg-gray-100 hover:bg-gray-200 text-red-700 cursor-pointer"
+          onClick={() => supabase.auth.signOut()}
+        >
           <LogOut className="size-4 rounded-lg" />
           Logout
         </DropdownMenuItem>

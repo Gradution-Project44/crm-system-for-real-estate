@@ -1,5 +1,96 @@
+import { getDeals } from "@/api";
+import type { IColumn, IDeal } from "@/interfaces";
+import { useEffect, useState } from "react";
+import PageHeader from "../shared/PageHeader";
+import { Button } from "../UI/button";
+import DataTable from "../shared/DataTable";
+
+const columns: IColumn<IDeal>[] = [
+  { key: "id", header: "ID" },
+  {
+    key: "client",
+    header: "Client",
+    render: (row) => (
+      <span className="font-semibold text-[#0B4F4A]">
+        {row.client?.full_name ?? "_"}
+      </span>
+    ),
+  },
+  {
+    key: "property",
+    header: "Property",
+    render: (row) => row.property?.title ?? "_",
+  },
+  {
+    key: "admin",
+    header: "Assigned admin",
+    render: (row) => row.admin?.full_name ?? "_",
+  },
+  { key: "amount", header: "Amount" },
+  { key: "stage", header: "Stage" },
+  {
+    key: "closed_at",
+    header: "Closed at",
+    render: (row) => new Date(row.closed_at).toLocaleDateString("en-US"),
+  },
+  {
+    key: "created_at",
+    header: "Created at",
+    render: (row) => new Date(row.created_at).toLocaleDateString("en-US"),
+  },
+];
+
 const Deals = () => {
-  return <div>Deals</div>;
+  const [deals, setDeals] = useState<IDeal[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadDeals = async () => {
+      try {
+        const data = await getDeals();
+        setDeals(data);
+      } catch (err) {
+        console.error(err);
+        setError("Faild to load properties");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDeals();
+  }, []);
+  return (
+    <div>
+      <PageHeader title="Deals" description="Manage your deals">
+        <Button variant="brand-outline" size="md">
+          Export CSV
+        </Button>
+        <Button variant="brand" size="md">
+          Add Client
+        </Button>
+      </PageHeader>
+      {loading && <p>Loading...</p>}
+      {error && <p>{error}</p>}
+
+      {!loading && !error && (
+        <DataTable
+          columns={columns}
+          data={deals}
+          action={() => (
+            <>
+              <Button variant="brand-outline" size="sm">
+                Edit
+              </Button>
+              <Button variant="brand-outline" size="sm">
+                Delete
+              </Button>
+            </>
+          )}
+        />
+      )}
+    </div>
+  );
 };
 
 export default Deals;

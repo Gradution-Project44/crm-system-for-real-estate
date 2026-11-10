@@ -11,3 +11,47 @@ export interface IColumn<T> {
   header: string;
   render?: (row: T) => ReactNode;
 }
+
+export interface IClient {
+  id: number;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  status: string | null;
+  created_at: string;
+  admin_id: string | null;
+  admin: { full_name: string } | null;
+}
+
+export interface IProperty {
+  id: number;
+  title: string;
+  address: string | null;
+  price: number | null;
+  area_sqm: number | null;
+  bedrooms: number | null;
+  status: string | null;
+  created_at: string;
+  admin_id: number | null;
+  property_type_id: number | null;
+  type: { name: string } | null;
+}
+
+export interface IPropertyType {
+  id: number;
+  name: string;
+}
+
+export interface IDeal {
+  id: number;
+  stage: string | null;
+  amount: number | null;
+  closed_at: string;
+  created_at: string;
+  admin_id: number | null;
+  client_id: number | null;
+  property_id: number | null;
+  admin: { full_name: string } | null;
+  client: { full_name: string } | null;
+  property: { title: string } | null;
+}

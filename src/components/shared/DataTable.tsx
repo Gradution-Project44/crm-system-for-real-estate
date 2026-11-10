@@ -33,7 +33,9 @@ const DataTable = <T extends { id: number | string }>({
           <TableHeader>
             <TableRow className="border-0 hover:bg-transparent">
               {columns.map((column) => (
-                <TableHead className={headClass}>{column.header}</TableHead>
+                <TableHead key={String(column.key)} className={headClass}>
+                  {column.header}
+                </TableHead>
               ))}
               {action && <TableHead className={headClass}></TableHead>}
             </TableRow>
