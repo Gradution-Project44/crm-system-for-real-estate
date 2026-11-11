@@ -55,3 +55,37 @@ export interface IDeal {
   client: { full_name: string } | null;
   property: { title: string } | null;
 }
+
+export interface IViewing {
+  id: number;
+  created_at: string;
+  scheduled_at: string;
+  status: string;
+  notes: string;
+  admin_id: number | null;
+  client_id: number | null;
+  property_id: number | null;
+  admin: { full_name: string } | null;
+  client: { full_name: string } | null;
+  property: { title: string } | null;
+}
+
+export interface IInteraction {
+  id: number;
+  created_at: string;
+  type: string;
+  notes: string;
+  admin_id: number | null;
+  client_id: number | null;
+  admin: { full_name: string } | null;
+  client: { full_name: string } | null;
+}
+
+export interface IAdmin {
+  id: number;
+  full_name: string;
+  phone: string | null;
+  role: string;
+  created_at: string;
+  user_id: string | null;
+}

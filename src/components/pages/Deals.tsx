@@ -52,7 +52,7 @@ const Deals = () => {
         setDeals(data);
       } catch (err) {
         console.error(err);
-        setError("Faild to load properties");
+        setError("Faild to load deals");
       } finally {
         setLoading(false);
       }
@@ -60,6 +60,7 @@ const Deals = () => {
 
     loadDeals();
   }, []);
+
   return (
     <div>
       <PageHeader title="Deals" description="Manage your deals">
