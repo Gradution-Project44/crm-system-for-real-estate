@@ -4,6 +4,7 @@ import PageHeader from "../shared/PageHeader";
 import type { IClient, IColumn } from "@/interfaces";
 import { useEffect, useState } from "react";
 import { getClients } from "@/api";
+import ClientFormCard from "./ClientFormCard";
 
 const columns: IColumn<IClient>[] = [
   { key: "id", header: "ID" },
@@ -32,7 +33,7 @@ const Clients = () => {
   const [clients, setClients] = useState<IClient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const [isOpen, setIsOpen] = useState(false);
   useEffect(() => {
     const loadClients = async () => {
       try {
@@ -50,11 +51,12 @@ const Clients = () => {
   }, []);
   return (
     <div>
+       <ClientFormCard isOpen={isOpen} onOpenChange={setIsOpen} />
       <PageHeader title="Clients" description="Manage your clients">
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md">
+        <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
           Add Client
         </Button>
       </PageHeader>
