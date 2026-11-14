@@ -5,6 +5,7 @@ import type { IClient, IColumn } from "@/interfaces";
 import { useEffect, useState } from "react";
 import { getClients } from "@/api";
 import ClientFormCard from "./ClientFormCard";
+import { useSearchParams } from "react-router";
 
 const columns: IColumn<IClient>[] = [
   { key: "id", header: "ID" },
@@ -34,6 +35,11 @@ const Clients = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const raw = searchParams.get("highlight");
+  const highlightedId = raw ? Number(raw) : null;
+
   useEffect(() => {
     const loadClients = async () => {
       try {
@@ -49,9 +55,24 @@ const Clients = () => {
 
     loadClients();
   }, []);
+
+  useEffect(() => {
+    if (highlightedId === null || loading) return;
+
+    document
+      .getElementById(`row-${highlightedId}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    const timer = setTimeout(() => {
+      setSearchParams({}, { replace: true });
+    }, 1300);
+
+    return () => clearTimeout(timer);
+  }, [highlightedId, loading, setSearchParams]);
+
   return (
     <div>
-       <ClientFormCard isOpen={isOpen} onOpenChange={setIsOpen} />
+      <ClientFormCard isOpen={isOpen} onOpenChange={setIsOpen} />
       <PageHeader title="Clients" description="Manage your clients">
         <Button variant="brand-outline" size="md">
           Export CSV
@@ -67,6 +88,7 @@ const Clients = () => {
         <DataTable
           columns={columns}
           data={clients}
+          highlightedId={highlightedId}
           action={() => (
             <>
               <Button variant="brand-outline" size="sm">

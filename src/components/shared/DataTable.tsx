@@ -13,6 +13,7 @@ interface IProps<T> {
   columns: IColumn<T>[];
   data: T[];
   action?: (row: T) => ReactNode;
+  highlightedId?: number | null;
 }
 
 const headClass =
@@ -25,6 +26,7 @@ const DataTable = <T extends { id: number | string }>({
   columns,
   data,
   action,
+  highlightedId,
 }: IProps<T>) => {
   return (
     <div className="w-full">
@@ -42,7 +44,11 @@ const DataTable = <T extends { id: number | string }>({
           </TableHeader>
           <TableBody>
             {data.map((row) => (
-              <TableRow key={row.id} className="border-0 hover:bg-[#F1ECE3]">
+              <TableRow
+                key={row.id}
+                id={`row-${row.id}`}
+                className={`border-0 hover:bg-[#F1ECE3] ${row.id === highlightedId ? "bg-[#F1ECE3]" : ""}`}
+              >
                 {columns.map((column) => (
                   <TableCell key={String(column.key)} className={cellClass}>
                     {column.render

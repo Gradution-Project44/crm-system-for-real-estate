@@ -19,7 +19,7 @@ export interface IClient {
   email: string | null;
   status: string | null;
   created_at: string;
-  admin_id: string | null;
+  admin_id: number | null;
   admin: { full_name: string } | null;
 }
 
@@ -88,4 +88,11 @@ export interface IAdmin {
   role: string;
   created_at: string;
   user_id: string | null;
+}
+
+export interface ISearchResult {
+  id: number;
+  type: "client" | "property";
+  title: string;
+  subtitle: string;
 }

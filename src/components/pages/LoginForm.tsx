@@ -1,5 +1,4 @@
 import logo from "@/assets/mawtin2-logo.svg";
-
 import { Button } from "@/components/UI/button";
 import {
   Card,
