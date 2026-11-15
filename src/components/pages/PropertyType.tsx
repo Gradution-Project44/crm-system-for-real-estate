@@ -1,10 +1,12 @@
 import { getPropertyTypes } from "@/api";
-import type { IColumn, IPropertyType } from "@/interfaces";
+import type { IColumn, IPropertyType,INewPropertyType } from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
 import { Button } from "../UI/button";
 import DataTable from "../shared/DataTable";
-
+import { addPropertyType } from "@/api";
+import { propertyTypeFields } from "@/lib/formFields";
+import EntityFormCard from "../shared/EntityFormCard";
 const columns: IColumn<IPropertyType>[] = [
   { key: "id", header: "ID" },
   { key: "name", header: "Name" },
@@ -14,7 +16,14 @@ const PropertyType = () => {
   const [propertyTypes, setPropertyTypes] = useState<IPropertyType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const [isOpen, setIsOpen] = useState(false);
+const [refreshKey, setRefreshKey] = useState(0);
+const handleSubmit = async (values: Record<string, string>)  => {
+  const newPropertyType: INewPropertyType = {
+    name: values.name,
+  };
+  await addPropertyType(newPropertyType);
+};
   useEffect(() => {
     const loadPropertyTypes = async () => {
       try {
@@ -29,7 +38,7 @@ const PropertyType = () => {
     };
 
     loadPropertyTypes();
-  }, []);
+  }, [refreshKey]);
   return (
     <div>
       <PageHeader
@@ -39,10 +48,11 @@ const PropertyType = () => {
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md">
-          Add Client
+        <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
+          Add Property Type
         </Button>
       </PageHeader>
+      <EntityFormCard   isOpen={isOpen} onOpenChange={setIsOpen} onSaved={() => setRefreshKey((k) => k + 1)} title="Add Property Type" fields={propertyTypeFields} onSubmit={handleSubmit} />
       {loading && <p>Loading...</p>}
       {error && <p>{error}</p>}
 

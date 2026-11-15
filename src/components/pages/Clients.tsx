@@ -1,12 +1,13 @@
 import { Button } from "@/components/UI/button";
 import DataTable from "../shared/DataTable";
 import PageHeader from "../shared/PageHeader";
-import type { IClient, IColumn } from "@/interfaces";
+import type { IClient, IColumn,INewClient  } from "@/interfaces";
 import { useEffect, useState } from "react";
 import { getClients } from "@/api";
-import ClientFormCard from "./ClientFormCard";
 import { useSearchParams } from "react-router";
-
+import EntityFormCard from "../shared/EntityFormCard";
+import { clientFields } from "@/lib/formFields";
+import {  addClient } from "@/api";
 const columns: IColumn<IClient>[] = [
   { key: "id", header: "ID" },
   {
@@ -36,12 +37,24 @@ const Clients = () => {
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-
+  const [refreshKey, setRefreshKey] = useState(0);
   const raw = searchParams.get("highlight");
   const highlightedId = raw ? Number(raw) : null;
-
+  //Handle submit event to add a new client
+  const handleSubmit = async (values: Record<string, string>)  => {
+     const newClient: INewClient = {
+        full_name: values.full_name,
+        phone: values.phone,
+        email: values.email,
+        status: values.status,
+        notes: values.notes || null,
+      
+  };
+  await addClient(newClient);
+}
+//Load clients from the API when the component mounts or when refreshKey changes
   useEffect(() => {
-    const loadClients = async () => {
+   const loadClients = async () => {
       try {
         const data = await getClients();
         setClients(data);
@@ -52,10 +65,9 @@ const Clients = () => {
         setLoading(false);
       }
     };
-
-    loadClients();
-  }, []);
-
+    loadClients();;
+  }, [refreshKey]);
+//Scroll to the highlighted row if highlightedId is present in the URL and clear it after 1.3 seconds
   useEffect(() => {
     if (highlightedId === null || loading) return;
 
@@ -72,7 +84,7 @@ const Clients = () => {
 
   return (
     <div>
-      <ClientFormCard isOpen={isOpen} onOpenChange={setIsOpen} />
+      <EntityFormCard   isOpen={isOpen} onOpenChange={setIsOpen} onSaved={() => setRefreshKey((k) => k + 1)} title="Add Client" fields={clientFields} onSubmit={handleSubmit} />
       <PageHeader title="Clients" description="Manage your clients">
         <Button variant="brand-outline" size="md">
           Export CSV

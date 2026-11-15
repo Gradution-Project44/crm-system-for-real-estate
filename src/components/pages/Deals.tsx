@@ -68,7 +68,7 @@ const Deals = () => {
           Export CSV
         </Button>
         <Button variant="brand" size="md">
-          Add Client
+          Add Deals
         </Button>
       </PageHeader>
       {loading && <p>Loading...</p>}

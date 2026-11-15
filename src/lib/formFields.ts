@@ -1,0 +1,32 @@
+import { ADMIN_ROLE, CLIENT_STATUS } from "@/lib/constants";
+export type Field = {
+  name: string;
+  label: string;
+  type: "text" | "select"| "textarea";
+  options?: readonly string[];
+};
+
+export const clientFields: Field[] = [
+  {
+      name: "full_name", label: "Full Name",
+      type: "text"
+  },
+  { name: "phone", label: "Phone", type: "text" },
+  {
+      name: "email", label: "Email",
+      type: "text"
+  },
+  { name: "status", label: "Status", type: "select", options: CLIENT_STATUS },
+    { name: "notes", label: "Notes", type: "textarea" },
+];
+
+
+export const propertyTypeFields: Field[] = [
+  { name: "name", label: "Name", type: "text" },
+];
+
+export const adminFields: Field[] = [
+  { name: "full_name", label: "Full Name", type: "text" },
+  { name: "phone", label: "Phone", type: "text" },
+  { name: "role", label: "Role", type: "select", options: ADMIN_ROLE },
+];

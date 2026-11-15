@@ -23,6 +23,16 @@ export interface IClient {
   admin: { full_name: string } | null;
 }
 
+
+export interface INewClient {
+  full_name: string;
+  phone: string;
+  email: string;
+  status: string;
+  admin_id?: number | null;
+  notes?: string | null;
+}
+
 export interface IProperty {
   id: number;
   title: string;
@@ -42,6 +52,9 @@ export interface IPropertyType {
   name: string;
 }
 
+export interface INewPropertyType {
+  name: string;
+}
 export interface IDeal {
   id: number;
   stage: string | null;

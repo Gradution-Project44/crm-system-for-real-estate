@@ -58,7 +58,7 @@ const Interactions = () => {
           Export CSV
         </Button>
         <Button variant="brand" size="md">
-          Add Client
+          Add Interaction
         </Button>
       </PageHeader>
       {loading && <p>Loading...</p>}

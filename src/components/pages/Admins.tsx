@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
 import { Button } from "../UI/button";
 import DataTable from "../shared/DataTable";
-
+import { adminFields } from "@/lib/formFields";
+import EntityFormCard from "../shared/EntityFormCard";
 const columns: IColumn<IAdmin>[] = [
   { key: "id", header: "ID" },
   {
@@ -27,6 +28,7 @@ const Admins = () => {
   const [admins, setAdmins] = useState<IAdmin[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     const loadAdmins = async () => {
@@ -43,15 +45,24 @@ const Admins = () => {
 
     loadAdmins();
   }, []);
-
+const handleSubmit = async (values: Record<string, string>) => { // مؤقت
+  console.log("Admin form values (not saved yet):", values);
+};
   return (
     <div>
       <PageHeader title="Admins" description="Manage your admins">
+        <EntityFormCard
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        onSaved={() => {}}
+        title="Add Admin"
+        fields={adminFields}
+        onSubmit={handleSubmit}/>
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md">
-          Add Client
+        <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
+          Add Admin
         </Button>
       </PageHeader>
       {loading && <p>Loading...</p>}

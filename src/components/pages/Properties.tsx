@@ -71,7 +71,7 @@ const Properties = () => {
           Export CSV
         </Button>
         <Button variant="brand" size="md">
-          Add Client
+          Add Properties
         </Button>
       </PageHeader>
       {loading && <p>Loading...</p>}
