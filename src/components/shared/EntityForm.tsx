@@ -118,6 +118,7 @@ const renderInput = (field: Field) => {
       value={formData[field.name]}
       onChange={handleChange}
       onBlur={handleBlur}
+      type={field.type === "number" ? "number" : "text"}
     />
   );
 };

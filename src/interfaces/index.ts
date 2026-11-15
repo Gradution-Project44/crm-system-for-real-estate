@@ -47,6 +47,16 @@ export interface IProperty {
   type: { name: string } | null;
 }
 
+export interface INewProperty {
+  title: string;
+  address: string;
+  price: number ;
+  area_sqm: number ;
+  bedrooms: number ;
+  status: string ;
+  type:string
+}
+
 export interface IPropertyType {
   id: number;
   name: string;

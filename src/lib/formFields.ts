@@ -1,8 +1,8 @@
-import { ADMIN_ROLE, CLIENT_STATUS } from "@/lib/constants";
+import { ADMIN_ROLE, CLIENT_STATUS, PROPERTY_STATUS } from "@/lib/constants";
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "select"| "textarea";
+  type: "text" | "select"| "textarea" |"number";
   options?: readonly string[];
 };
 
@@ -30,3 +30,14 @@ export const adminFields: Field[] = [
   { name: "phone", label: "Phone", type: "text" },
   { name: "role", label: "Role", type: "select", options: ADMIN_ROLE },
 ];
+export const property: Field[]=[
+    {name: "title" , label:"title", type:"text"},
+    {name: "address" , label:"address", type:"text"},
+    {name: "area_sqm" , label:"area_sqm", type:"number"},
+    {name: "bedrooms" , label:"bedrooms", type:"number"},
+    {name: "status" , label:"status", type:"select", options:PROPERTY_STATUS},
+    {name:"price", label:"price",type:"number" },
+    {name:"type",label:"type",type:"text"}
+
+
+]

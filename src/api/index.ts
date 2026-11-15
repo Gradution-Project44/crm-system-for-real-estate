@@ -4,6 +4,7 @@ import type {
   IDeal,
   IInteraction,
   INewClient,
+  INewProperty,
   INewPropertyType,
   IProperty,
   IPropertyType,
@@ -38,6 +39,14 @@ export const getProperties = async (): Promise<IProperty[]> => {
 
   return data ?? [];
 };
+
+export const AddProperty = async (values:INewProperty) =>{
+  const {error} = await supabase
+  .from("Properties")
+  .insert(values);
+
+  if(error) throw error
+}
 
 export const getPropertyTypes = async (): Promise<IPropertyType[]> => {
   const { data, error } = await supabase.from("PropertyTypes").select("*");
