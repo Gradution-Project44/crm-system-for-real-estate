@@ -46,7 +46,7 @@ export interface IDeal {
   id: number;
   stage: string | null;
   amount: number | null;
-  closed_at: string;
+  closed_at: string | null;
   created_at: string;
   admin_id: number | null;
   client_id: number | null;
@@ -95,4 +95,19 @@ export interface ISearchResult {
   type: "client" | "property";
   title: string;
   subtitle: string;
+}
+
+export interface IMonthlyDeals {
+  month: string;
+  deals: number;
+}
+
+export interface IStageDeals {
+  stage: string;
+  deals: number;
+}
+
+export interface IPropertyTypeCount {
+  type: string;
+  count: number;
 }
