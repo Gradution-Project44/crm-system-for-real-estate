@@ -12,7 +12,9 @@ const requiredMessages: { [key: string]: string } = {
   password: "Password is requird",
   amount: "Amount is required",
   stage: "Stage is required",
-  closed_at: "Closed date is required",
+  type: "Type is required",
+  notes: "Notes is required",
+  scheduled_at: "Scheduled date and time is required",
 };
 export const validate = ({
   fieldName,

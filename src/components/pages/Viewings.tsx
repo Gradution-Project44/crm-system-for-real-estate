@@ -1,9 +1,11 @@
-import { getViewings } from "@/api";
-import type { IColumn, IViewing } from "@/interfaces";
+import { addViewing, getViewings } from "@/api";
+import type { IColumn, INewViewing, IViewing } from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
 import { Button } from "../UI/button";
 import DataTable from "../shared/DataTable";
+import EntityFormCard from "../shared/EntityFormCard";
+import { viewingFields } from "@/lib/formFields";
 
 const columns: IColumn<IViewing>[] = [
   { key: "id", header: "ID" },
@@ -29,7 +31,11 @@ const columns: IColumn<IViewing>[] = [
   {
     key: "scheduled_at",
     header: "Scheduled at",
-    render: (row) => new Date(row.created_at).toLocaleDateString("en-US"),
+    render: (row) =>
+      new Date(row.scheduled_at).toLocaleString("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }),
   },
   {
     key: "created_at",
@@ -44,7 +50,8 @@ const Viewings = () => {
   const [viewings, setViewings] = useState<IViewing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const [isOpen, setIsOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     const loadViewings = async () => {
       try {
@@ -59,15 +66,30 @@ const Viewings = () => {
     };
 
     loadViewings();
-  }, []);
-
+  }, [refreshKey]);
+  const handleSubmit = async (values: Record<string, string>) => {
+    const newViewing: INewViewing = {
+      scheduled_at: new Date(values.scheduled_at).toISOString(),
+      status: values.status,
+      notes: values.notes,
+    };
+    await addViewing(newViewing);
+  };
   return (
     <div>
       <PageHeader title="Viewings" description="Manage your viewings">
+        <EntityFormCard
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          onSaved={() => setRefreshKey((k) => k + 1)}
+          title="Add property"
+          fields={viewingFields}
+          onSubmit={handleSubmit}
+        />
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md">
+        <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
           Add Viewings
         </Button>
       </PageHeader>

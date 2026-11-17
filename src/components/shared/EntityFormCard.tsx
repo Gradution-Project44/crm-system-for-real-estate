@@ -7,6 +7,7 @@ interface EntityFormCardProps {
   onSaved: () => void;
   title: string;
   fields: Field[];
+  formError?: string;
   onSubmit: (values: Record<string, string>) => Promise<void>;
 }
 const EntityFormCard = ({
@@ -16,6 +17,7 @@ const EntityFormCard = ({
   title,
   fields,
   onSubmit,
+  formError,
 }: EntityFormCardProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -27,6 +29,7 @@ const EntityFormCard = ({
             </span>
           </DialogTitle>
         </DialogHeader>
+        {formError && <p className="text-sm text-red-600">{formError}</p>}
         <EntityForm
           onClose={() => onOpenChange(false)}
           onSaved={onSaved}

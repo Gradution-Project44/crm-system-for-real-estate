@@ -7,6 +7,13 @@ import { validate } from "@/validation";
 import type { Field } from "@/lib/formFields";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
+const nativeFieldClass =
+  "w-full rounded-xl border border-transparent bg-muted/50 px-3.5 py-2.5 text-sm text-foreground " +
+  "outline-none transition-all duration-200 placeholder:text-muted-foreground " +
+  "hover:bg-muted/80 " +
+  "focus-visible:border-[#0B4F4A] focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-[#0B4F4A]/15 " +
+  "aria-invalid:border-red-500 aria-invalid:bg-red-50 aria-invalid:ring-red-500/15 dark:aria-invalid:bg-red-500/10 " +
+  "disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]";
 interface EntityFormProps {
   fields: Field[];
   onClose: () => void;
@@ -120,7 +127,7 @@ const EntityForm = ({
           value={formData[field.name]}
           onChange={handleChange}
           onBlur={handleBlur}
-          className="border border-gray-300 rounded-md p-2 px-3 focus:outline-none"
+          className={nativeFieldClass}
         >
           <option value="">Select {field.label.toLowerCase()}</option>
           {field.options?.map((option) => {
@@ -149,7 +156,7 @@ const EntityForm = ({
           value={formData[field.name]}
           onChange={handleChange}
           onBlur={handleBlur}
-          className="border border-gray-300 rounded-md p-2 px-3 focus:outline-none"
+          className={nativeFieldClass}
         />
       );
     }
@@ -158,12 +165,18 @@ const EntityForm = ({
       <Input
         id={field.name}
         name={field.name}
-        type={field.type === "date" || field.type === "number" || field.type === "password"
-          ? field.type
-          : "text"}
+        type={
+          field.type === "date" ||
+          field.type === "datetime-local" ||
+          field.type === "number" ||
+          field.type === "password"
+            ? field.type
+            : "text"
+        }
         value={formData[field.name]}
         onChange={handleChange}
         onBlur={handleBlur}
+        className={nativeFieldClass}
       />
     );
   };

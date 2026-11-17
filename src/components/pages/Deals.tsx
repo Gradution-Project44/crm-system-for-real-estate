@@ -7,6 +7,23 @@ import DataTable from "../shared/DataTable";
 import EntityFormCard from "../shared/EntityFormCard";
 import { dealFields } from "@/lib/formFields";
 
+const CLOSED_STAGES = ["won", "lost"];
+
+const validateClosedAt = (stage: string, closedAt: string): string => {
+  const isClosed = CLOSED_STAGES.includes(stage);
+
+  if (isClosed && closedAt === "")
+    return "Closed date is required for won or lost deals";
+
+  if (!isClosed && closedAt !== "")
+    return "Closed date must be empty unless the deal is won or lost";
+
+  const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD بتوقيت جهازك
+  if (isClosed && closedAt < today) return "Closed date cannot be in the past";
+
+  return "";
+};
+
 const columns: IColumn<IDeal>[] = [
   { key: "id", header: "ID" },
   {
@@ -33,7 +50,8 @@ const columns: IColumn<IDeal>[] = [
   {
     key: "closed_at",
     header: "Closed at",
-    render: (row) => new Date(row.closed_at).toLocaleDateString("en-US"),
+    render: (row) =>
+      row.closed_at ? new Date(row.closed_at).toLocaleDateString("en-US") : "_",
   },
   {
     key: "created_at",
@@ -48,7 +66,7 @@ const Deals = () => {
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-
+  const [closedAtError, setClosedAtError] = useState("");
   useEffect(() => {
     const loadDeals = async () => {
       try {
@@ -66,6 +84,9 @@ const Deals = () => {
   }, [refreshKey]);
 
   const handleSubmit = async (values: Record<string, string>) => {
+    const closedAtMessage = validateClosedAt(values.stage, values.closed_at);
+    setClosedAtError(closedAtMessage);
+    if (closedAtMessage) throw new Error(closedAtMessage);
     const newDeal: INewDeal = {
       amount: Number(values.amount),
       closed_at: values.closed_at === "" ? null : values.closed_at,
@@ -85,11 +106,19 @@ const Deals = () => {
           title="Add Deal"
           fields={dealFields}
           onSubmit={handleSubmit}
+          formError={closedAtError}
         />
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
+        <Button
+          variant="brand"
+          size="md"
+          onClick={() => {
+            setClosedAtError("");
+            setIsOpen(true);
+          }}
+        >
           Add Deals
         </Button>
       </PageHeader>

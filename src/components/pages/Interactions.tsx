@@ -1,9 +1,11 @@
-import { getInteractions } from "@/api";
-import type { IColumn, IInteraction } from "@/interfaces";
+import { addInteraction, getInteractions } from "@/api";
+import type { IColumn, IInteraction, INewInteraction } from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
 import { Button } from "../UI/button";
 import DataTable from "../shared/DataTable";
+import EntityFormCard from "../shared/EntityFormCard";
+import { interactionFields } from "@/lib/formFields";
 
 const columns: IColumn<IInteraction>[] = [
   { key: "id", header: "ID" },
@@ -34,6 +36,8 @@ const Interactions = () => {
   const [interactions, setInteractions] = useState<IInteraction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const loadInteractions = async () => {
@@ -49,15 +53,35 @@ const Interactions = () => {
     };
 
     loadInteractions();
-  }, []);
-
+  }, [refreshKey]);
+  const handleSubmit = async (values: Record<string, string>) => {
+    const newInteraction: INewInteraction = {
+      type: values.type,
+      notes: values.notes,
+    };
+    await addInteraction(newInteraction);
+  };
   return (
     <div>
       <PageHeader title="Interactions" description="Manage your interactions">
+        <EntityFormCard
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          onSaved={() => setRefreshKey((key) => key + 1)}
+          title="Add Interaction"
+          fields={interactionFields}
+          onSubmit={handleSubmit}
+        />
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md">
+        <Button
+          variant="brand"
+          size="md"
+          onClick={() => {
+            setIsOpen(true);
+          }}
+        >
           Add Interaction
         </Button>
       </PageHeader>

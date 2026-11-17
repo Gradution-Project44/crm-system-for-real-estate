@@ -99,7 +99,11 @@ export interface IViewing {
   client: { full_name: string } | null;
   property: { title: string } | null;
 }
-
+export interface INewViewing {
+  scheduled_at: string;
+  status: string;
+  notes: string;
+}
 export interface IInteraction {
   id: number;
   created_at: string;
@@ -110,7 +114,10 @@ export interface IInteraction {
   admin: { full_name: string } | null;
   client: { full_name: string } | null;
 }
-
+export interface INewInteraction {
+  type: string;
+  notes: string;
+}
 export interface IAdmin {
   id: number;
   full_name: string;

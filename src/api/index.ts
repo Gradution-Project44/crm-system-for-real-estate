@@ -6,8 +6,10 @@ import type {
   INewAdmin,
   INewClient,
   INewDeal,
+  INewInteraction,
   INewProperty,
   INewPropertyType,
+  INewViewing,
   IProperty,
   IPropertyType,
   IViewing,
@@ -89,7 +91,13 @@ export const getViewings = async (): Promise<IViewing[]> => {
 
   return data ?? [];
 };
-
+export const addViewing = async (viewing: INewViewing) => {
+  const { error } = await supabase.from("Viewings").insert(viewing);
+  if (error) {
+    console.error("Error adding viewing:", error);
+    throw error;
+  }
+};
 export const getInteractions = async (): Promise<IInteraction[]> => {
   const { data, error } = await supabase
     .from("Interactions")
@@ -98,6 +106,14 @@ export const getInteractions = async (): Promise<IInteraction[]> => {
   if (error) throw error;
 
   return data ?? [];
+};
+
+export const addInteraction = async (interaction: INewInteraction) => {
+  const { error } = await supabase.from("Interactionsس").insert(interaction);
+  if (error) {
+    console.error("Error adding interaction:", error);
+    throw error;
+  }
 };
 
 export const getAdmins = async (): Promise<IAdmin[]> => {
