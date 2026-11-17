@@ -3,6 +3,7 @@ import type {
   IClient,
   IDeal,
   IInteraction,
+  INewAdmin,
   INewClient,
   INewPropertyType,
   IProperty,
@@ -22,9 +23,7 @@ export const getClients = async (): Promise<IClient[]> => {
 };
 
 export const addClient = async (values: INewClient) => {
-  const { error } = await supabase
-    .from("Clients")
-    .insert(values);
+  const { error } = await supabase.from("Clients").insert(values);
 
   if (error) throw error;
 };
@@ -48,13 +47,10 @@ export const getPropertyTypes = async (): Promise<IPropertyType[]> => {
 };
 
 export const addPropertyType = async (values: INewPropertyType) => {
-  const { error } = await supabase
-    .from( "PropertyTypes") 
-    .insert(values);
+  const { error } = await supabase.from("PropertyTypes").insert(values);
 
   if (error) throw error;
 };
-
 
 export const getDeals = async (): Promise<IDeal[]> => {
   const { data, error } = await supabase
@@ -91,9 +87,34 @@ export const getInteractions = async (): Promise<IInteraction[]> => {
 };
 
 export const getAdmins = async (): Promise<IAdmin[]> => {
-  const { data, error } = await supabase.from("Admin").select("*");
+  const { data, error } = await supabase
+    .from("Admin")
+    .select("*")
+    .order("id", { ascending: true });
 
   if (error) throw error;
 
   return data ?? [];
+};
+
+export const getCurrentAdmin = async (
+  userId: string,
+): Promise<IAdmin | null> => {
+  const { data, error } = await supabase
+    .from("Admin")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const addAdmin = async (newAdmin: INewAdmin) => {
+  const { data, error } = await supabase.functions.invoke("create-admin", {
+    body: newAdmin,
+  });
+
+  if (error) throw error;
+  return data;
 };

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 export interface IAuthContext {
   session: Session | null;
   loading: boolean;
+  admin: IAdmin | null;
+  isOwner: boolean;
 }
 
 export interface IColumn<T> {
@@ -23,14 +25,13 @@ export interface IClient {
   admin: { full_name: string } | null;
 }
 
-
 export interface INewClient {
   full_name: string;
   phone: string;
   email: string;
   status: string;
-  admin_id?: number | null;
   notes?: string | null;
+  admin_id?: number;
 }
 
 export interface IProperty {
@@ -101,6 +102,14 @@ export interface IAdmin {
   role: string;
   created_at: string;
   user_id: string | null;
+}
+
+export interface INewAdmin {
+  email: string;
+  password: string;
+  full_name: string;
+  phone: string;
+  role: string;
 }
 
 export interface ISearchResult {

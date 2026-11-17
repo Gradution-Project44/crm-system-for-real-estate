@@ -1,13 +1,15 @@
 import { Button } from "@/components/UI/button";
 import DataTable from "../shared/DataTable";
 import PageHeader from "../shared/PageHeader";
-import type { IClient, IColumn,INewClient  } from "@/interfaces";
+import type { IClient, IColumn, INewClient } from "@/interfaces";
 import { useEffect, useState } from "react";
 import { getClients } from "@/api";
 import { useSearchParams } from "react-router";
 import EntityFormCard from "../shared/EntityFormCard";
 import { clientFields } from "@/lib/formFields";
-import {  addClient } from "@/api";
+import { addClient } from "@/api";
+import useAuth from "@/context/useAuth";
+
 const columns: IColumn<IClient>[] = [
   { key: "id", header: "ID" },
   {
@@ -40,21 +42,26 @@ const Clients = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const raw = searchParams.get("highlight");
   const highlightedId = raw ? Number(raw) : null;
+  const { admin } = useAuth();
+
   //Handle submit event to add a new client
-  const handleSubmit = async (values: Record<string, string>)  => {
-     const newClient: INewClient = {
-        full_name: values.full_name,
-        phone: values.phone,
-        email: values.email,
-        status: values.status,
-        notes: values.notes || null,
-      
+  const handleSubmit = async (values: Record<string, string>) => {
+    if (!admin) throw new Error("Current admin is not loaded");
+
+    const newClient: INewClient = {
+      full_name: values.full_name,
+      phone: values.phone,
+      email: values.email,
+      status: values.status,
+      notes: values.notes || null,
+      admin_id: admin.id,
+    };
+
+    await addClient(newClient);
   };
-  await addClient(newClient);
-}
-//Load clients from the API when the component mounts or when refreshKey changes
+  //Load clients from the API when the component mounts or when refreshKey changes
   useEffect(() => {
-   const loadClients = async () => {
+    const loadClients = async () => {
       try {
         const data = await getClients();
         setClients(data);
@@ -65,9 +72,9 @@ const Clients = () => {
         setLoading(false);
       }
     };
-    loadClients();;
+    loadClients();
   }, [refreshKey]);
-//Scroll to the highlighted row if highlightedId is present in the URL and clear it after 1.3 seconds
+  //Scroll to the highlighted row if highlightedId is present in the URL and clear it after 1.3 seconds
   useEffect(() => {
     if (highlightedId === null || loading) return;
 
@@ -84,7 +91,14 @@ const Clients = () => {
 
   return (
     <div>
-      <EntityFormCard   isOpen={isOpen} onOpenChange={setIsOpen} onSaved={() => setRefreshKey((k) => k + 1)} title="Add Client" fields={clientFields} onSubmit={handleSubmit} />
+      <EntityFormCard
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        onSaved={() => setRefreshKey((k) => k + 1)}
+        title="Add Client"
+        fields={clientFields}
+        onSubmit={handleSubmit}
+      />
       <PageHeader title="Clients" description="Manage your clients">
         <Button variant="brand-outline" size="md">
           Export CSV

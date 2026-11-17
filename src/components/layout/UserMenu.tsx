@@ -15,7 +15,7 @@ const role = "Owner";
 export function UserMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg border border-[#cfc7b8] px-3 py-2 text-sm">
+      <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg border border-[#cfc7b8] px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer">
         {name}
         <ChevronDown className="size-4" />
       </DropdownMenuTrigger>
