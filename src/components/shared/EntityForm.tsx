@@ -31,7 +31,6 @@ const EntityForm = ({
   const visibleFields = fields.filter(
     (field) => (field.step ?? 1) === currentStep,
   );
-
   //Handle save event to validate all fields and set errors if any
   const handleSave = async () => {
     const newErrors: Record<string, string> = {};
@@ -92,7 +91,6 @@ const EntityForm = ({
       }),
     }));
   };
-
   const handleNext = () => {
     const stepErrors: Record<string, string> = {};
     visibleFields.forEach((field) => {
@@ -160,13 +158,9 @@ const EntityForm = ({
       <Input
         id={field.name}
         name={field.name}
-        type={
-          field.type === "password"
-            ? "password"
-            : field.type === "number"
-              ? "number"
-              : "text"
-        }
+        type={field.type === "date" || field.type === "number" || field.type === "password"
+          ? field.type
+          : "text"}
         value={formData[field.name]}
         onChange={handleChange}
         onBlur={handleBlur}

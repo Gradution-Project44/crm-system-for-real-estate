@@ -1,8 +1,13 @@
-import { ADMIN_ROLE, CLIENT_STATUS, PROPERTY_STATUS } from "@/lib/constants";
+import {
+  ADMIN_ROLE,
+  CLIENT_STATUS,
+  DEAL_STAGE,
+  PROPERTY_STATUS,
+} from "@/lib/constants";
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "select" | "textarea" | "password" | "number";
+  type: "text" | "select" | "textarea" | "password" | "number" | "date";
   options?: readonly (string | Option)[];
   step?: number;
 };
@@ -42,4 +47,10 @@ export const property: Field[] = [
   { name: "status", label: "status", type: "select", options: PROPERTY_STATUS },
   { name: "price", label: "price", type: "number" },
   { name: "type", label: "type", type: "text" },
+];
+
+export const dealFields: Field[] = [
+  { name: "amount", label: "amount", type: "number" },
+  { name: "stage", label: "stage", type: "select", options: DEAL_STAGE },
+  { name: "closed_at", label: "closed_at", type: "date" },
 ];

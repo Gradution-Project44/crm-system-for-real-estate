@@ -35,7 +35,7 @@ const handleSubmit = async (values: Record<string, string>) => {
     area_sqm: Number(values.area_sqm),
     bedrooms: Number(values.bedrooms),
     status: values.status,
-    type: values.text
+    type: values.text,
   };
   await AddProperty(newProperty);
 };
@@ -84,17 +84,18 @@ const Properties = () => {
   return (
     <div>
       <PageHeader title="Properties" description="Manage your properties">
-         <EntityFormCard
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        onSaved={() => setRefreshKey((k) => k + 1)}
-        title="Add property"
-        fields={property}
-        onSubmit={handleSubmit}/>
+        <EntityFormCard
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          onSaved={() => setRefreshKey((k) => k + 1)}
+          title="Add property"
+          fields={property}
+          onSubmit={handleSubmit}
+        />
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md"  onClick={() => setIsOpen(true)}>
+        <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
           Add Properties
         </Button>
       </PageHeader>

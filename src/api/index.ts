@@ -5,6 +5,7 @@ import type {
   IInteraction,
   INewAdmin,
   INewClient,
+  INewDeal,
   INewProperty,
   INewPropertyType,
   IProperty,
@@ -39,13 +40,11 @@ export const getProperties = async (): Promise<IProperty[]> => {
   return data ?? [];
 };
 
-export const AddProperty = async (values:INewProperty) =>{
-  const {error} = await supabase
-  .from("Properties")
-  .insert(values);
+export const AddProperty = async (values: INewProperty) => {
+  const { error } = await supabase.from("Properties").insert(values);
 
-  if(error) throw error
-}
+  if (error) throw error;
+};
 
 export const getPropertyTypes = async (): Promise<IPropertyType[]> => {
   const { data, error } = await supabase.from("PropertyTypes").select("*");
@@ -71,6 +70,12 @@ export const getDeals = async (): Promise<IDeal[]> => {
   if (error) throw error;
 
   return data ?? [];
+};
+
+export const addDeals = async (values: INewDeal) => {
+  const { error } = await supabase.from("Deals").insert(values);
+
+  if (error) throw error;
 };
 
 export const getViewings = async (): Promise<IViewing[]> => {

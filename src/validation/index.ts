@@ -10,6 +10,9 @@ const requiredMessages: { [key: string]: string } = {
   area_sqm: "Area is required",
   bedrooms: "Bedrooms is required",
   password: "Password is requird",
+  amount: "Amount is required",
+  stage: "Stage is required",
+  closed_at: "Closed date is required",
 };
 export const validate = ({
   fieldName,

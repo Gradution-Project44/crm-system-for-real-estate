@@ -51,11 +51,11 @@ export interface IProperty {
 export interface INewProperty {
   title: string;
   address: string;
-  price: number ;
-  area_sqm: number ;
-  bedrooms: number ;
-  status: string ;
-  type:string
+  price: number;
+  area_sqm: number;
+  bedrooms: number;
+  status: string;
+  type: string;
 }
 
 export interface IPropertyType {
@@ -78,6 +78,12 @@ export interface IDeal {
   admin: { full_name: string } | null;
   client: { full_name: string } | null;
   property: { title: string } | null;
+}
+
+export interface INewDeal {
+  amount: number;
+  stage: string;
+  closed_at: string | null;
 }
 
 export interface IViewing {

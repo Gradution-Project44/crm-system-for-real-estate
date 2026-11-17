@@ -1,9 +1,11 @@
-import { getDeals } from "@/api";
-import type { IColumn, IDeal } from "@/interfaces";
+import { addDeals, getDeals } from "@/api";
+import type { IColumn, IDeal, INewDeal } from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
 import { Button } from "../UI/button";
 import DataTable from "../shared/DataTable";
+import EntityFormCard from "../shared/EntityFormCard";
+import { dealFields } from "@/lib/formFields";
 
 const columns: IColumn<IDeal>[] = [
   { key: "id", header: "ID" },
@@ -44,6 +46,8 @@ const Deals = () => {
   const [deals, setDeals] = useState<IDeal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const loadDeals = async () => {
@@ -52,25 +56,44 @@ const Deals = () => {
         setDeals(data);
       } catch (err) {
         console.error(err);
-        setError("Faild to load deals");
+        setError("Failed to load deals");
       } finally {
         setLoading(false);
       }
     };
 
     loadDeals();
-  }, []);
+  }, [refreshKey]);
+
+  const handleSubmit = async (values: Record<string, string>) => {
+    const newDeal: INewDeal = {
+      amount: Number(values.amount),
+      closed_at: values.closed_at === "" ? null : values.closed_at,
+      stage: values.stage,
+    };
+
+    await addDeals(newDeal);
+  };
 
   return (
     <div>
       <PageHeader title="Deals" description="Manage your deals">
+        <EntityFormCard
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          onSaved={() => setRefreshKey((key) => key + 1)}
+          title="Add Deal"
+          fields={dealFields}
+          onSubmit={handleSubmit}
+        />
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
-        <Button variant="brand" size="md">
+        <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
           Add Deals
         </Button>
       </PageHeader>
+
       {loading && <p>Loading...</p>}
       {error && <p>{error}</p>}
 
