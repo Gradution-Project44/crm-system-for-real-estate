@@ -5,6 +5,10 @@ const requiredMessages: { [key: string]: string } = {
   status: "Status is required",
   name: "Name is required", //For property type form
   role: "Role is required",
+  title: "Title is required",
+  address: "Address is required",
+  area_sqm: "Area is required",
+  bedrooms: "Bedrooms is required",
   password: "Password is requird",
 };
 export const validate = ({
@@ -28,6 +32,18 @@ export const validate = ({
   }
   if (fieldName === "password") {
     return value.length >= 6 ? "" : "Password must be at least 6 characters";
+  }
+  if (fieldName === "area_sqm") {
+    return Number(value) > 0 ? "" : "Area must be greater than 0";
+  }
+  if (fieldName === "bedrooms") {
+    const n = Number(value);
+    return Number.isInteger(n) && n >= 0
+      ? ""
+      : "Bedrooms must be a whole number (0 or more)";
+  }
+  if (fieldName === "price") {
+    return Number(value) >= 0 ? "" : "Price must be 0 or more";
   }
   return errorMessage;
 };
