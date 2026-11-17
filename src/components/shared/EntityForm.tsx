@@ -160,7 +160,13 @@ const EntityForm = ({
       <Input
         id={field.name}
         name={field.name}
-        type={field.type === "password" ? "password" : "text"}
+        type={
+          field.type === "password"
+            ? "password"
+            : field.type === "number"
+              ? "number"
+              : "text"
+        }
         value={formData[field.name]}
         onChange={handleChange}
         onBlur={handleBlur}

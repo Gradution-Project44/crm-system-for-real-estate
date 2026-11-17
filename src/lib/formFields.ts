@@ -1,9 +1,8 @@
-import { ADMIN_ROLE, CLIENT_STATUS } from "@/lib/constants";
-
+import { ADMIN_ROLE, CLIENT_STATUS, PROPERTY_STATUS } from "@/lib/constants";
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "select" | "textarea" | "password";
+  type: "text" | "select" | "textarea" | "password" | "number";
   options?: readonly (string | Option)[];
   step?: number;
 };
@@ -31,9 +30,16 @@ export const propertyTypeFields: Field[] = [
 ];
 
 export const adminFields: Field[] = [
-  { name: "full_name", label: "Full Name", type: "text", step: 1 },
-  { name: "phone", label: "Phone", type: "text", step: 1 },
-  { name: "role", label: "Role", type: "select", options: ADMIN_ROLE, step: 1 },
-  { name: "email", label: "Email", type: "text", step: 2 },
-  { name: "password", label: "Password", type: "password", step: 2 },
+  { name: "full_name", label: "Full Name", type: "text" },
+  { name: "phone", label: "Phone", type: "text" },
+  { name: "role", label: "Role", type: "select", options: ADMIN_ROLE },
+];
+export const property: Field[] = [
+  { name: "title", label: "title", type: "text" },
+  { name: "address", label: "address", type: "text" },
+  { name: "area_sqm", label: "area_sqm", type: "number" },
+  { name: "bedrooms", label: "bedrooms", type: "number" },
+  { name: "status", label: "status", type: "select", options: PROPERTY_STATUS },
+  { name: "price", label: "price", type: "number" },
+  { name: "type", label: "type", type: "text" },
 ];
