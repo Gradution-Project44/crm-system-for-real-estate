@@ -1,11 +1,24 @@
-import { addInteraction, getInteractions } from "@/api";
-import type { IColumn, IInteraction, INewInteraction } from "@/interfaces";
+import {
+  addInteraction,
+  DeleteInteraction,
+  getClients,
+  getInteractions,
+  UpdateInteraction,
+} from "@/api";
+import type {
+  IClient,
+  IColumn,
+  IInteraction,
+  INewInteraction,
+} from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
 import { Button } from "../UI/button";
 import DataTable from "../shared/DataTable";
 import EntityFormCard from "../shared/EntityFormCard";
-import { interactionFields } from "@/lib/formFields";
+import { interactionFields, type Field } from "@/lib/formFields";
+import useAuth from "@/context/useAuth";
+import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 
 const columns: IColumn<IInteraction>[] = [
   { key: "id", header: "ID" },
@@ -38,6 +51,12 @@ const Interactions = () => {
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [clients, setClients] = useState<IClient[]>([]);
+  const [editingInteraction, setEditingInteraction] =
+    useState<IInteraction | null>(null);
+  const [deletingInteraction, setDeletingInteraction] =
+    useState<IInteraction | null>(null);
+  const { admin } = useAuth();
 
   useEffect(() => {
     const loadInteractions = async () => {
@@ -54,13 +73,66 @@ const Interactions = () => {
 
     loadInteractions();
   }, [refreshKey]);
+
+  useEffect(() => {
+    const loadClients = async () => {
+      try {
+        const data = await getClients();
+        setClients(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    loadClients();
+  }, []);
+
+  const interactionsFormFields: Field[] = interactionFields.map((field) =>
+    field.name === "client_id"
+      ? {
+          ...field,
+          options: clients.map((client) => ({
+            value: String(client.id),
+            label: client.full_name,
+          })),
+        }
+      : field,
+  );
+
   const handleSubmit = async (values: Record<string, string>) => {
+    if (!admin) throw new Error("Current admin is not loaded");
+
     const newInteraction: INewInteraction = {
       type: values.type,
       notes: values.notes,
+      admin_id: admin.id,
+      client_id: Number(values.client_id),
     };
+
     await addInteraction(newInteraction);
   };
+
+  const handleEditSubmit = async (values: Record<string, string>) => {
+    if (!editingInteraction)
+      throw new Error("No interaction selected for editing");
+
+    const updateInteraction = {
+      type: values.type,
+      notes: values.notes,
+      client_id: Number(values.client_id),
+    };
+
+    await UpdateInteraction(editingInteraction.id, updateInteraction);
+  };
+
+  const editInitialValues = editingInteraction
+    ? {
+        type: editingInteraction.type ?? "",
+        notes: editingInteraction.notes ?? "",
+        client_id: String(editingInteraction.client_id ?? ""),
+      }
+    : undefined;
+
   return (
     <div>
       <PageHeader title="Interactions" description="Manage your interactions">
@@ -69,8 +141,19 @@ const Interactions = () => {
           onOpenChange={setIsOpen}
           onSaved={() => setRefreshKey((key) => key + 1)}
           title="Add Interaction"
-          fields={interactionFields}
+          fields={interactionsFormFields}
           onSubmit={handleSubmit}
+        />
+        <EntityFormCard
+          isOpen={editingInteraction !== null}
+          onOpenChange={(open) => {
+            if (!open) setEditingInteraction(null);
+          }}
+          onSaved={() => setRefreshKey((k) => k + 1)}
+          title="Edit Interaction"
+          fields={interactionsFormFields}
+          initialValues={editInitialValues}
+          onSubmit={handleEditSubmit}
         />
         <Button variant="brand-outline" size="md">
           Export CSV
@@ -92,18 +175,44 @@ const Interactions = () => {
         <DataTable
           columns={columns}
           data={interactions}
-          action={() => (
+          action={(row) => (
             <>
-              <Button variant="brand-outline" size="sm">
+              <Button
+                variant="brand-outline"
+                size="sm"
+                onClick={() => setEditingInteraction(row)}
+              >
                 Edit
               </Button>
-              <Button variant="brand-outline" size="sm">
+              <Button
+                variant="brand-outline"
+                size="sm"
+                onClick={() => setDeletingInteraction(row)}
+              >
                 Delete
               </Button>
             </>
           )}
         />
       )}
+
+      <ConfirmDeleteDialog
+        isOpen={deletingInteraction !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingInteraction(null);
+        }}
+        title="Delete Interaction"
+        itemName={
+          deletingInteraction
+            ? `Interaction #${deletingInteraction.id}`
+            : undefined
+        }
+        onConfirm={async () => {
+          if (!deletingInteraction) return;
+          await DeleteInteraction(deletingInteraction.id);
+          setRefreshKey((k) => k + 1);
+        }}
+      />
     </div>
   );
 };

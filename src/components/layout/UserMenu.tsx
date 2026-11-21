@@ -9,14 +9,17 @@ import {
   DropdownMenuGroup,
 } from "@/components/UI/dropdown-menu";
 import { supabase } from "../../lib/supabaseClient";
+import useAuth from "@/context/useAuth";
 
-const name = "Bassem";
-const role = "Owner";
 export function UserMenu() {
+  const { admin } = useAuth();
+  const adminName = admin?.full_name?.split(" ") ?? [];
+  const adminRole = admin?.role;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg border border-[#cfc7b8] px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer">
-        {name}
+        {adminName[0] ?? "User"}
         <ChevronDown className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
@@ -24,11 +27,11 @@ export function UserMenu() {
           <DropdownMenuLabel>
             <div className="flex items-center gap-2">
               <span>Signed in as</span>
-              <span className="font-bold">{name}</span>
+              <span className="font-bold">{adminName[0] ?? "User"}</span>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuLabel className="text-muted-foreground">
-            {role}
+            {adminRole}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

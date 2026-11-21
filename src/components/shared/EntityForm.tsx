@@ -8,17 +8,18 @@ import type { Field } from "@/lib/formFields";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const nativeFieldClass =
-  "w-full rounded-xl border border-transparent bg-muted/50 px-3.5 py-2.5 text-sm text-foreground " +
-  "outline-none transition-all duration-200 placeholder:text-muted-foreground " +
-  "hover:bg-muted/80 " +
-  "focus-visible:border-[#0B4F4A] focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-[#0B4F4A]/15 " +
-  "aria-invalid:border-red-500 aria-invalid:bg-red-50 aria-invalid:ring-red-500/15 dark:aria-invalid:bg-red-500/10 " +
+  "w-full rounded-[10px] border border-[#E4DED3] bg-white px-3.5 py-2.5 pr-2.5 " +
+  "text-sm text-[#15302D] outline-none cursor-pointer transition-all duration-200 " +
+  "hover:border-[#cfc7b8] " +
+  "focus-visible:border-[#0B4F4A]/45 focus-visible:ring-4 focus-visible:ring-[#f4a20b]/20 " +
   "disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]";
+
 interface EntityFormProps {
   fields: Field[];
   onClose: () => void;
   onSaved: () => void;
   onSubmit: (values: Record<string, string>) => Promise<void>;
+  initialValues?: Record<string, string>;
 }
 
 const EntityForm = ({
@@ -26,12 +27,15 @@ const EntityForm = ({
   onSaved,
   fields,
   onSubmit,
+  initialValues,
 }: EntityFormProps) => {
   const emptyValues: Record<string, string> = {};
   fields.forEach((field) => {
     emptyValues[field.name] = "";
   });
-  const [formData, setFormData] = useState<Record<string, string>>(emptyValues);
+  const [formData, setFormData] = useState<Record<string, string>>(
+    initialValues ?? emptyValues,
+  );
   const [errors, setErrors] = useState<Record<string, string>>(emptyValues);
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = Math.max(...fields.map((field) => field.step ?? 1));
@@ -127,7 +131,7 @@ const EntityForm = ({
           value={formData[field.name]}
           onChange={handleChange}
           onBlur={handleBlur}
-          className={nativeFieldClass}
+          className={`${nativeFieldClass} form-select`}
         >
           <option value="">Select {field.label.toLowerCase()}</option>
           {field.options?.map((option) => {
@@ -135,11 +139,7 @@ const EntityForm = ({
             const label = typeof option === "string" ? option : option.label;
 
             return (
-              <option
-                key={value}
-                value={value}
-                className="bg-background text-foreground"
-              >
+              <option key={value} value={value}>
                 {label}
               </option>
             );
@@ -176,7 +176,6 @@ const EntityForm = ({
         value={formData[field.name]}
         onChange={handleChange}
         onBlur={handleBlur}
-        className={nativeFieldClass}
       />
     );
   };
@@ -205,7 +204,7 @@ const EntityForm = ({
           </Button>
         )}
         {currentStep < totalSteps ? (
-          <Button variant="brand-outline" size="md" onClick={handleNext}>
+          <Button variant="brand" size="md" onClick={handleNext}>
             <ArrowRight />
           </Button>
         ) : (

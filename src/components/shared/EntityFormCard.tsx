@@ -9,6 +9,7 @@ interface EntityFormCardProps {
   fields: Field[];
   formError?: string;
   onSubmit: (values: Record<string, string>) => Promise<void>;
+  initialValues?: Record<string, string>;
 }
 const EntityFormCard = ({
   isOpen,
@@ -18,6 +19,7 @@ const EntityFormCard = ({
   fields,
   onSubmit,
   formError,
+  initialValues,
 }: EntityFormCardProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -35,6 +37,7 @@ const EntityFormCard = ({
           onSaved={onSaved}
           fields={fields}
           onSubmit={onSubmit}
+          initialValues={initialValues}
         />
       </DialogContent>
     </Dialog>

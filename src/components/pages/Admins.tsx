@@ -1,4 +1,4 @@
-import { addAdmin, getAdmins } from "@/api";
+import { addAdmin, DeleteAdmin, getAdmins, UpdateAdmin } from "@/api";
 import type { IAdmin, IColumn, INewAdmin } from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
@@ -7,6 +7,7 @@ import DataTable from "../shared/DataTable";
 import { adminFields } from "@/lib/formFields";
 import EntityFormCard from "../shared/EntityFormCard";
 import useAuth from "@/context/useAuth";
+import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 
 const columns: IColumn<IAdmin>[] = [
   { key: "id", header: "ID" },
@@ -32,7 +33,9 @@ const Admins = () => {
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const { isOwner } = useAuth();
+  const [editingAdmin, setEditingAdmin] = useState<IAdmin | null>(null);
+  const [deletingAdmin, setDeletingAdmin] = useState<IAdmin | null>(null);
+  const { isOwner, admin } = useAuth();
 
   useEffect(() => {
     const loadAdmins = async () => {
@@ -61,6 +64,27 @@ const Admins = () => {
 
     await addAdmin(newAdmin);
   };
+
+  const handleEditSubmit = async (values: Record<string, string>) => {
+    if (!editingAdmin) throw new Error("No admin selected for editing");
+
+    const updateAdmin = {
+      full_name: values.full_name,
+      phone: values.phone,
+      role: values.role,
+    };
+
+    await UpdateAdmin(editingAdmin.id, updateAdmin);
+  };
+
+  const editInitialValues = editingAdmin
+    ? {
+        full_name: editingAdmin.full_name ?? "",
+        phone: editingAdmin.phone ?? "",
+        role: editingAdmin.role ?? "",
+      }
+    : undefined;
+
   return (
     <div>
       <PageHeader title="Admins" description="Manage your admins">
@@ -71,6 +95,19 @@ const Admins = () => {
           title="Add Admin"
           fields={adminFields}
           onSubmit={handleSubmit}
+        />
+        <EntityFormCard
+          isOpen={editingAdmin !== null}
+          onOpenChange={(open) => {
+            if (!open) setEditingAdmin(null);
+          }}
+          onSaved={() => setRefreshKey((k) => k + 1)}
+          title="Edit Admin"
+          fields={adminFields.filter(
+            (field) => field.name !== "email" && field.name !== "password",
+          )}
+          initialValues={editInitialValues}
+          onSubmit={handleEditSubmit}
         />
         {isOwner && (
           <Button variant="brand-outline" size="md">
@@ -92,12 +129,21 @@ const Admins = () => {
           data={admins}
           action={
             isOwner
-              ? () => (
+              ? (row) => (
                   <>
-                    <Button variant="brand-outline" size="sm">
+                    <Button
+                      variant="brand-outline"
+                      size="sm"
+                      onClick={() => setEditingAdmin(row)}
+                    >
                       Edit
                     </Button>
-                    <Button variant="brand-outline" size="sm">
+                    <Button
+                      variant="brand-outline"
+                      size="sm"
+                      onClick={() => setDeletingAdmin(row)}
+                      disabled={row.id === admin?.id || row.role === "owner"}
+                    >
                       Delete
                     </Button>
                   </>
@@ -106,6 +152,20 @@ const Admins = () => {
           }
         />
       )}
+
+      <ConfirmDeleteDialog
+        isOpen={deletingAdmin !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingAdmin(null);
+        }}
+        title="Delete Admin"
+        itemName={deletingAdmin?.full_name}
+        onConfirm={async () => {
+          if (!deletingAdmin) return;
+          await DeleteAdmin(deletingAdmin.id);
+          setRefreshKey((k) => k + 1);
+        }}
+      />
     </div>
   );
 };

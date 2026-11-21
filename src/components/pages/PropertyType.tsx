@@ -1,4 +1,8 @@
-import { getPropertyTypes } from "@/api";
+import {
+  DeletePropertyType,
+  getPropertyTypes,
+  UpdatePropertyType,
+} from "@/api";
 import type { IColumn, IPropertyType, INewPropertyType } from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
@@ -8,6 +12,7 @@ import { addPropertyType } from "@/api";
 import { propertyTypeFields } from "@/lib/formFields";
 import EntityFormCard from "../shared/EntityFormCard";
 import useAuth from "@/context/useAuth";
+import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 
 const columns: IColumn<IPropertyType>[] = [
   { key: "id", header: "ID" },
@@ -20,6 +25,9 @@ const PropertyType = () => {
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [editingPropertyType, setEditingPropertyType] =
+    useState<IPropertyType | null>(null);
+  const [deletingType, setDeletingType] = useState<IPropertyType | null>(null);
   const { isOwner } = useAuth();
 
   useEffect(() => {
@@ -44,6 +52,23 @@ const PropertyType = () => {
     };
     await addPropertyType(newPropertyType);
   };
+
+  const handleEditSubmit = async (values: Record<string, string>) => {
+    if (!editingPropertyType)
+      throw new Error("No property type selected for editing");
+
+    const updatePropertyType = {
+      name: values.name,
+    };
+
+    await UpdatePropertyType(editingPropertyType.id, updatePropertyType);
+  };
+
+  const editInitialValues = editingPropertyType
+    ? {
+        name: editingPropertyType.name ?? "",
+      }
+    : undefined;
 
   return (
     <div>
@@ -70,6 +95,17 @@ const PropertyType = () => {
         fields={propertyTypeFields}
         onSubmit={handleSubmit}
       />
+      <EntityFormCard
+        isOpen={editingPropertyType !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditingPropertyType(null);
+        }}
+        onSaved={() => setRefreshKey((k) => k + 1)}
+        title="Edit Property Type"
+        fields={propertyTypeFields}
+        initialValues={editInitialValues}
+        onSubmit={handleEditSubmit}
+      />
       {loading && <p>Loading...</p>}
       {error && <p>{error}</p>}
 
@@ -79,12 +115,20 @@ const PropertyType = () => {
           data={propertyTypes}
           action={
             isOwner
-              ? () => (
+              ? (row) => (
                   <>
-                    <Button variant="brand-outline" size="sm">
+                    <Button
+                      variant="brand-outline"
+                      size="sm"
+                      onClick={() => setEditingPropertyType(row)}
+                    >
                       Edit
                     </Button>
-                    <Button variant="brand-outline" size="sm">
+                    <Button
+                      variant="brand-outline"
+                      size="sm"
+                      onClick={() => setDeletingType(row)}
+                    >
                       Delete
                     </Button>
                   </>
@@ -93,6 +137,20 @@ const PropertyType = () => {
           }
         />
       )}
+
+      <ConfirmDeleteDialog
+        isOpen={deletingType !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingType(null);
+        }}
+        title="Delete Property Type"
+        itemName={deletingType?.name}
+        onConfirm={async () => {
+          if (!deletingType) return;
+          await DeletePropertyType(deletingType.id);
+          setRefreshKey((k) => k + 1);
+        }}
+      />
     </div>
   );
 };

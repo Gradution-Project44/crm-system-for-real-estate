@@ -21,6 +21,7 @@ export interface IClient {
   email: string | null;
   status: string | null;
   created_at: string;
+  notes: string | null;
   admin_id: number | null;
   admin: { full_name: string } | null;
 }
@@ -51,11 +52,12 @@ export interface IProperty {
 export interface INewProperty {
   title: string;
   address: string;
-  price: number;
+  price: number | null;
   area_sqm: number;
   bedrooms: number;
   status: string;
-  type: string;
+  property_type_id: number;
+  admin_id: number;
 }
 
 export interface IPropertyType {
@@ -84,6 +86,9 @@ export interface INewDeal {
   amount: number;
   stage: string;
   closed_at: string | null;
+  client_id: number;
+  property_id: number;
+  admin_id: number;
 }
 
 export interface IViewing {
@@ -103,6 +108,9 @@ export interface INewViewing {
   scheduled_at: string;
   status: string;
   notes: string;
+  admin_id: number;
+  client_id: number;
+  property_id: number;
 }
 export interface IInteraction {
   id: number;
@@ -117,6 +125,8 @@ export interface IInteraction {
 export interface INewInteraction {
   type: string;
   notes: string;
+  admin_id: number;
+  client_id: number;
 }
 export interface IAdmin {
   id: number;

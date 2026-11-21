@@ -268,3 +268,80 @@ p {
     @apply font-sans;
   }
 }
+
+@supports (appearance: base-select) {
+  .form-select,
+  .form-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .form-select::picker(select) {
+    background: #ffffff;
+    border: 1px solid #e4ded3;
+    border-radius: 10px;
+    padding: 4px;
+    margin-top: 4px;
+    box-shadow: 0 8px 24px rgba(21, 48, 45, 0.12);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transform-origin: top;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  .form-select::picker(select):popover-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .form-select::picker(select):popover-open {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .form-select option {
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #15302d;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .form-select option:hover,
+  .form-select option:focus {
+    background: #f1ece3;
+    outline: none;
+  }
+
+  .form-select option:checked {
+    background: #f1ece3;
+    font-weight: 600;
+  }
+
+  .form-select option::checkmark {
+    color: #0b4f4a;
+  }
+
+  .form-select::picker-icon {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-right: 1.5px solid #52625f;
+    border-bottom: 1.5px solid #52625f;
+    rotate: 45deg;
+    margin-top: 8px;
+    transition: rotate 0.2s ease;
+  }
+
+  .form-select:open::picker-icon {
+    rotate: 225deg;
+    margin-top: 8px;
+  }
+}

@@ -13,7 +13,7 @@ const requiredMessages: { [key: string]: string } = {
   amount: "Amount is required",
   stage: "Stage is required",
   type: "Type is required",
-  notes: "Notes is required",
+  property_type_id: "Type is required",
   scheduled_at: "Scheduled date and time is required",
 };
 export const validate = ({

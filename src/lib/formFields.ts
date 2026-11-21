@@ -50,27 +50,32 @@ export const adminFields: Field[] = [
   { name: "email", label: "Email", type: "text", step: 2 },
   { name: "password", label: "Password", type: "password", step: 2 },
 ];
-export const property: Field[] = [
-  { name: "title", label: "title", type: "text" },
-  { name: "address", label: "address", type: "text" },
-  { name: "area_sqm", label: "area_sqm", type: "number" },
-  { name: "bedrooms", label: "bedrooms", type: "number" },
-  { name: "status", label: "status", type: "select", options: PROPERTY_STATUS },
-  { name: "price", label: "price", type: "number" },
-  { name: "type", label: "type", type: "text" },
+export const propertyFields: Field[] = [
+  { name: "title", label: "Title", type: "text" },
+  { name: "address", label: "Address", type: "text" },
+  { name: "area_sqm", label: "Area (m²)", type: "number" },
+  { name: "bedrooms", label: "Bedrooms", type: "number" },
+  { name: "status", label: "Status", type: "select", options: PROPERTY_STATUS },
+  { name: "price", label: "Price", type: "number" },
+  { name: "property_type_id", label: "Type", type: "select" },
 ];
 
 export const dealFields: Field[] = [
-  { name: "amount", label: "amount", type: "number" },
-  { name: "stage", label: "stage", type: "select", options: DEAL_STAGE },
-  { name: "closed_at", label: "closed_at", type: "date" },
+  { name: "amount", label: "Amount", type: "number" },
+  { name: "stage", label: "Stage", type: "select", options: DEAL_STAGE },
+  { name: "closed_at", label: "Closed at", type: "date" },
+  { name: "client_id", label: "Client", type: "select" },
+  { name: "property_id", label: "Property", type: "select" },
 ];
 export const interactionFields: Field[] = [
   { name: "type", label: "Type", type: "select", options: INTERACTION_TYPE },
   { name: "notes", label: "Notes", type: "textarea" },
+  { name: "client_id", label: "Client", type: "select" },
 ];
 export const viewingFields: Field[] = [
   { name: "scheduled_at", label: "Scheduled at", type: "datetime-local" },
   { name: "status", label: "Status", type: "select", options: VIEWING_STATUS },
   { name: "notes", label: "Notes", type: "textarea" },
+  { name: "client_id", label: "Client", type: "select" },
+  { name: "property_id", label: "Property", type: "select" },
 ];

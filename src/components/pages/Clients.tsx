@@ -3,12 +3,13 @@ import DataTable from "../shared/DataTable";
 import PageHeader from "../shared/PageHeader";
 import type { IClient, IColumn, INewClient } from "@/interfaces";
 import { useEffect, useState } from "react";
-import { getClients } from "@/api";
+import { DeleteClient, getClients, UpdateClient } from "@/api";
 import { useSearchParams } from "react-router";
 import EntityFormCard from "../shared/EntityFormCard";
 import { clientFields } from "@/lib/formFields";
 import { addClient } from "@/api";
 import useAuth from "@/context/useAuth";
+import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 
 const columns: IColumn<IClient>[] = [
   { key: "id", header: "ID" },
@@ -21,6 +22,7 @@ const columns: IColumn<IClient>[] = [
   },
   { key: "phone", header: "Phone" },
   { key: "email", header: "Email" },
+  { key: "status", header: "Status" },
   {
     key: "created_at",
     header: "Created at",
@@ -31,6 +33,7 @@ const columns: IColumn<IClient>[] = [
     header: "Assigned admin",
     render: (row) => row.admin?.full_name ?? "_",
   },
+  { key: "notes", header: "Notes" },
 ];
 
 const Clients = () => {
@@ -40,25 +43,12 @@ const Clients = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [refreshKey, setRefreshKey] = useState(0);
+  const [editingClient, setEditingClient] = useState<IClient | null>(null);
+  const [deletingClient, setDeletingClient] = useState<IClient | null>(null);
   const raw = searchParams.get("highlight");
   const highlightedId = raw ? Number(raw) : null;
   const { admin } = useAuth();
 
-  //Handle submit event to add a new client
-  const handleSubmit = async (values: Record<string, string>) => {
-    if (!admin) throw new Error("Current admin is not loaded");
-
-    const newClient: INewClient = {
-      full_name: values.full_name,
-      phone: values.phone,
-      email: values.email,
-      status: values.status,
-      notes: values.notes || null,
-      admin_id: admin.id,
-    };
-
-    await addClient(newClient);
-  };
   //Load clients from the API when the component mounts or when refreshKey changes
   useEffect(() => {
     const loadClients = async () => {
@@ -89,6 +79,45 @@ const Clients = () => {
     return () => clearTimeout(timer);
   }, [highlightedId, loading, setSearchParams]);
 
+  const handleSubmit = async (values: Record<string, string>) => {
+    if (!admin) throw new Error("Current admin is not loaded");
+
+    const newClient: INewClient = {
+      full_name: values.full_name,
+      phone: values.phone,
+      email: values.email,
+      status: values.status,
+      notes: values.notes || null,
+      admin_id: admin.id,
+    };
+
+    await addClient(newClient);
+  };
+
+  const handleEditSubmit = async (values: Record<string, string>) => {
+    if (!editingClient) throw new Error("No client selected for editing");
+
+    const updateClient = {
+      full_name: values.full_name,
+      phone: values.phone,
+      email: values.email,
+      status: values.status,
+      notes: values.notes || null,
+    };
+
+    await UpdateClient(editingClient.id, updateClient);
+  };
+
+  const editInitialValues = editingClient
+    ? {
+        full_name: editingClient.full_name ?? "",
+        phone: editingClient.phone ?? "",
+        email: editingClient.email ?? "",
+        status: editingClient.status ?? "",
+        notes: editingClient.notes ?? "",
+      }
+    : undefined;
+
   return (
     <div>
       <EntityFormCard
@@ -98,6 +127,17 @@ const Clients = () => {
         title="Add Client"
         fields={clientFields}
         onSubmit={handleSubmit}
+      />
+      <EntityFormCard
+        isOpen={editingClient !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditingClient(null);
+        }}
+        onSaved={() => setRefreshKey((k) => k + 1)}
+        title="Edit Client"
+        fields={clientFields}
+        initialValues={editInitialValues}
+        onSubmit={handleEditSubmit}
       />
       <PageHeader title="Clients" description="Manage your clients">
         <Button variant="brand-outline" size="md">
@@ -115,18 +155,40 @@ const Clients = () => {
           columns={columns}
           data={clients}
           highlightedId={highlightedId}
-          action={() => (
+          action={(row) => (
             <>
-              <Button variant="brand-outline" size="sm">
+              <Button
+                variant="brand-outline"
+                size="sm"
+                onClick={() => setEditingClient(row)}
+              >
                 Edit
               </Button>
-              <Button variant="brand-outline" size="sm">
+              <Button
+                variant="brand-outline"
+                size="sm"
+                onClick={() => setDeletingClient(row)}
+              >
                 Delete
               </Button>
             </>
           )}
         />
       )}
+
+      <ConfirmDeleteDialog
+        isOpen={deletingClient !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingClient(null);
+        }}
+        title="Delete Client"
+        itemName={deletingClient?.full_name}
+        onConfirm={async () => {
+          if (!deletingClient) return;
+          await DeleteClient(deletingClient.id);
+          setRefreshKey((k) => k + 1);
+        }}
+      />
     </div>
   );
 };

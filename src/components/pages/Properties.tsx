@@ -1,12 +1,25 @@
-import { AddProperty, getProperties } from "@/api";
-import type { IColumn, INewProperty, IProperty } from "@/interfaces";
+import {
+  AddProperty,
+  DeleteProperty,
+  getProperties,
+  getPropertyTypes,
+  UpdateProperty,
+} from "@/api";
+import type {
+  IColumn,
+  INewProperty,
+  IProperty,
+  IPropertyType,
+} from "@/interfaces";
 import { useEffect, useState } from "react";
 import { Button } from "../UI/button";
 import PageHeader from "../shared/PageHeader";
 import DataTable from "../shared/DataTable";
 import { useSearchParams } from "react-router";
 import EntityFormCard from "../shared/EntityFormCard";
-import { property } from "@/lib/formFields";
+import { propertyFields, type Field } from "@/lib/formFields";
+import useAuth from "@/context/useAuth";
+import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 
 const columns: IColumn<IProperty>[] = [
   { key: "id", header: "ID" },
@@ -27,19 +40,6 @@ const columns: IColumn<IProperty>[] = [
   { key: "status", header: "Status" },
 ];
 
-const handleSubmit = async (values: Record<string, string>) => {
-  const newProperty: INewProperty = {
-    title: values.title,
-    address: values.address,
-    price: Number(values.price),
-    area_sqm: Number(values.area_sqm),
-    bedrooms: Number(values.bedrooms),
-    status: values.status,
-    type: values.text,
-  };
-  await AddProperty(newProperty);
-};
-
 const Properties = () => {
   const [properties, setProperties] = useState<IProperty[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,6 +47,14 @@ const Properties = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [propertyTypes, setPropertyTypes] = useState<IPropertyType[]>([]);
+  const [editingProperty, setEditingProperty] = useState<IProperty | null>(
+    null,
+  );
+  const [deletingProperty, setDeletingProperty] = useState<IProperty | null>(
+    null,
+  );
+  const { admin } = useAuth();
 
   const raw = searchParams.get("highlight");
   const highlightedId = raw ? Number(raw) : null;
@@ -68,6 +76,19 @@ const Properties = () => {
   }, [refreshKey]);
 
   useEffect(() => {
+    const loadPropertyTypes = async () => {
+      try {
+        const data = await getPropertyTypes();
+        setPropertyTypes(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    loadPropertyTypes();
+  }, []);
+
+  useEffect(() => {
     if (highlightedId === null || loading) return;
 
     document
@@ -81,6 +102,63 @@ const Properties = () => {
     return () => clearTimeout(timer);
   }, [highlightedId, loading, setSearchParams]);
 
+  const propertyFormFields: Field[] = propertyFields.map((field) =>
+    field.name === "property_type_id"
+      ? {
+          ...field,
+          options: propertyTypes.map((propertyType) => ({
+            value: String(propertyType.id),
+            label: propertyType.name,
+          })),
+        }
+      : field,
+  );
+
+  const handleSubmit = async (values: Record<string, string>) => {
+    if (!admin) throw new Error("Current admin is not loaded");
+
+    const newProperty: INewProperty = {
+      title: values.title,
+      address: values.address,
+      price: Number(values.price),
+      area_sqm: Number(values.area_sqm),
+      bedrooms: Number(values.bedrooms),
+      status: values.status,
+      property_type_id: Number(values.property_type_id),
+      admin_id: admin.id,
+    };
+
+    await AddProperty(newProperty);
+  };
+
+  const handleEditSubmit = async (values: Record<string, string>) => {
+    if (!editingProperty) throw new Error("No property selected for editing");
+
+    const updateProperty = {
+      title: values.title,
+      address: values.address,
+      price: Number(values.price),
+      area_sqm: Number(values.area_sqm),
+      bedrooms: Number(values.bedrooms),
+      status: values.status,
+      property_type_id: Number(values.property_type_id),
+    };
+
+    await UpdateProperty(editingProperty.id, updateProperty);
+  };
+
+  const editInitialValues = editingProperty
+    ? {
+        title: editingProperty.title ?? "",
+        address: editingProperty.address ?? "",
+        price: String(editingProperty.price ?? ""),
+        area_sqm: String(editingProperty.area_sqm ?? ""),
+        bedrooms: String(editingProperty.bedrooms ?? ""),
+        status: editingProperty.status ?? "",
+        property_type_id: String(editingProperty.property_type_id ?? ""),
+      }
+    : undefined;
+
   return (
     <div>
       <PageHeader title="Properties" description="Manage your properties">
@@ -89,14 +167,25 @@ const Properties = () => {
           onOpenChange={setIsOpen}
           onSaved={() => setRefreshKey((k) => k + 1)}
           title="Add property"
-          fields={property}
+          fields={propertyFormFields}
           onSubmit={handleSubmit}
+        />
+        <EntityFormCard
+          isOpen={editingProperty !== null}
+          onOpenChange={(open) => {
+            if (!open) setEditingProperty(null);
+          }}
+          onSaved={() => setRefreshKey((k) => k + 1)}
+          title="Edit Property"
+          fields={propertyFormFields}
+          initialValues={editInitialValues}
+          onSubmit={handleEditSubmit}
         />
         <Button variant="brand-outline" size="md">
           Export CSV
         </Button>
         <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>
-          Add Properties
+          Add Property
         </Button>
       </PageHeader>
       {loading && <p>Loading...</p>}
@@ -107,18 +196,40 @@ const Properties = () => {
           columns={columns}
           data={properties}
           highlightedId={highlightedId}
-          action={() => (
+          action={(row) => (
             <>
-              <Button variant="brand-outline" size="sm">
+              <Button
+                variant="brand-outline"
+                size="sm"
+                onClick={() => setEditingProperty(row)}
+              >
                 Edit
               </Button>
-              <Button variant="brand-outline" size="sm">
+              <Button
+                variant="brand-outline"
+                size="sm"
+                onClick={() => setDeletingProperty(row)}
+              >
                 Delete
               </Button>
             </>
           )}
         />
       )}
+
+      <ConfirmDeleteDialog
+        isOpen={deletingProperty !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingProperty(null);
+        }}
+        title="Delete Property"
+        itemName={deletingProperty?.title}
+        onConfirm={async () => {
+          if (!deletingProperty) return;
+          await DeleteProperty(deletingProperty.id);
+          setRefreshKey((k) => k + 1);
+        }}
+      />
     </div>
   );
 };
