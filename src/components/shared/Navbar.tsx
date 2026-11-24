@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   Shield,
+  Sparkle,
   Tag,
   Users,
 } from "lucide-react";
@@ -80,6 +81,15 @@ const Navbar = () => {
           <NavLink to="/admins" className={navLinkClass}>
             <Shield className="size-5 shrink-0" />{" "}
             <span className={labelClass}>Admins</span>
+          </NavLink>
+        </li>
+        <li aria-hidden="true" className="my-3">
+          <div className="mx-2  border-t border-[#F6F3EE]/30" />
+        </li>
+        <li>
+          <NavLink to="/assistant" className={navLinkClass}>
+            <Sparkle className="size-5 shrink-0" />{" "}
+            <span className={labelClass}>AI Assistant</span>
           </NavLink>
         </li>
       </ul>

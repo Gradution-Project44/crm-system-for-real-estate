@@ -21,6 +21,7 @@ import EntityFormCard from "../shared/EntityFormCard";
 import { dealFields, type Field } from "@/lib/formFields";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
+import { buildCsv, downloadFile } from "@/lib/exportCsv";
 
 const CLOSED_STAGES = ["won", "lost"];
 
@@ -49,16 +50,19 @@ const columns: IColumn<IDeal>[] = [
         {row.client?.full_name ?? "_"}
       </span>
     ),
+    exportValue: (row) => row.client?.full_name ?? "",
   },
   {
     key: "property",
     header: "Property",
     render: (row) => row.property?.title ?? "_",
+    exportValue: (row) => row.property?.title ?? "",
   },
   {
     key: "admin",
     header: "Assigned admin",
     render: (row) => row.admin?.full_name ?? "_",
+    exportValue: (row) => row.admin?.full_name ?? "",
   },
   { key: "amount", header: "Amount" },
   { key: "stage", header: "Stage" },
@@ -151,6 +155,9 @@ const Deals = () => {
     return field;
   });
 
+  const handleExport = () =>
+    downloadFile("deals.csv", buildCsv(columns, deals));
+
   const handleSubmit = async (values: Record<string, string>) => {
     const closedAtMessage = validateClosedAt(values.stage, values.closed_at);
     setClosedAtError(closedAtMessage);
@@ -216,7 +223,7 @@ const Deals = () => {
           initialValues={editInitialValues}
           onSubmit={handleEditSubmit}
         />
-        <Button variant="brand-outline" size="md">
+        <Button variant="brand-outline" size="md" onClick={handleExport}>
           Export CSV
         </Button>
         <Button

@@ -68,7 +68,7 @@ const ConfirmDeleteDialog = ({
             Cancel
           </Button>
           <Button
-            className="bg-gray-100 text-red-600 hover:bg-gray-200"
+            className="bg-gray-100 text-red-600 hover:bg-gray-200 cursor-pointer"
             size="md"
             onClick={handleConfirm}
             disabled={isDeleting}

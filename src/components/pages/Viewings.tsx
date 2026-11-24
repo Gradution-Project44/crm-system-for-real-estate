@@ -21,6 +21,7 @@ import EntityFormCard from "../shared/EntityFormCard";
 import { viewingFields, type Field } from "@/lib/formFields";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
+import { buildCsv, downloadFile } from "@/lib/exportCsv";
 
 const columns: IColumn<IViewing>[] = [
   { key: "id", header: "ID" },
@@ -37,11 +38,13 @@ const columns: IColumn<IViewing>[] = [
     key: "property",
     header: "Property",
     render: (row) => row.property?.title ?? "_",
+    exportValue: (row) => row.property?.title ?? "",
   },
   {
     key: "admin",
     header: "Assigned admin",
     render: (row) => row.admin?.full_name ?? "_",
+    exportValue: (row) => row.admin?.full_name ?? "",
   },
   {
     key: "scheduled_at",
@@ -143,6 +146,9 @@ const Viewings = () => {
     return field;
   });
 
+  const handleExport = () =>
+    downloadFile("viewings.csv", buildCsv(columns, viewings));
+
   const handleSubmit = async (values: Record<string, string>) => {
     if (!admin) throw new Error("Current admin is not loaded");
 
@@ -203,7 +209,7 @@ const Viewings = () => {
           initialValues={editInitialValues}
           onSubmit={handleEditSubmit}
         />
-        <Button variant="brand-outline" size="md">
+        <Button variant="brand-outline" size="md" onClick={handleExport}>
           Export CSV
         </Button>
         <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>

@@ -20,6 +20,7 @@ import EntityFormCard from "../shared/EntityFormCard";
 import { propertyFields, type Field } from "@/lib/formFields";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
+import { buildCsv, downloadFile } from "@/lib/exportCsv";
 
 const columns: IColumn<IProperty>[] = [
   { key: "id", header: "ID" },
@@ -28,6 +29,7 @@ const columns: IColumn<IProperty>[] = [
     key: "type",
     header: "Type",
     render: (row) => row.type?.name ?? "_",
+    exportValue: (row) => row.type?.name ?? "",
   },
   { key: "address", header: "Location" },
   {
@@ -38,6 +40,8 @@ const columns: IColumn<IProperty>[] = [
   { key: "area_sqm", header: "Area (m²)" },
   { key: "bedrooms", header: "Bedrooms" },
   { key: "status", header: "Status" },
+  { key: "image_url", header: "Image URL" },
+  { key: "description", header: "Description" },
 ];
 
 const Properties = () => {
@@ -114,6 +118,9 @@ const Properties = () => {
       : field,
   );
 
+  const handleExport = () =>
+    downloadFile("properties.csv", buildCsv(columns, properties));
+
   const handleSubmit = async (values: Record<string, string>) => {
     if (!admin) throw new Error("Current admin is not loaded");
 
@@ -166,7 +173,7 @@ const Properties = () => {
           isOpen={isOpen}
           onOpenChange={setIsOpen}
           onSaved={() => setRefreshKey((k) => k + 1)}
-          title="Add property"
+          title="Add Property"
           fields={propertyFormFields}
           onSubmit={handleSubmit}
         />
@@ -181,7 +188,7 @@ const Properties = () => {
           initialValues={editInitialValues}
           onSubmit={handleEditSubmit}
         />
-        <Button variant="brand-outline" size="md">
+        <Button variant="brand-outline" size="md" onClick={handleExport}>
           Export CSV
         </Button>
         <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>

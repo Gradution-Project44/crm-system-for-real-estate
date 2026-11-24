@@ -42,6 +42,8 @@ const EntityForm = ({
   const visibleFields = fields.filter(
     (field) => (field.step ?? 1) === currentStep,
   );
+  const fullWidthFields = ["description", "notes"];
+
   //Handle save event to validate all fields and set errors if any
   const handleSave = async () => {
     const newErrors: Record<string, string> = {};
@@ -181,9 +183,14 @@ const EntityForm = ({
   };
   return (
     <div className="grid gap-4">
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {visibleFields.map((field) => (
-          <div key={field.name} className="grid gap-1">
+          <div
+            key={field.name}
+            className={`grid gap-1 content-start ${
+              fullWidthFields.includes(field.name) ? "sm:col-span-2" : ""
+            }`}
+          >
             <Label htmlFor={field.name}>{field.label}</Label>
             {renderInput(field)}
             {errors[field.name] && (

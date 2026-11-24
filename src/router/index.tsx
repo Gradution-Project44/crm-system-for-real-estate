@@ -1,5 +1,6 @@
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Admins from "@/components/pages/Admins";
+import Assistant from "@/components/pages/Assistant";
 import Clients from "@/components/pages/Clients";
 import Dashboard from "@/components/pages/Dashboard";
 import Deals from "@/components/pages/Deals";
@@ -36,6 +37,7 @@ const router = createBrowserRouter(
         <Route path="/viewings" element={<Viewings />} />
         <Route path="/interactions" element={<Interactions />} />
         <Route path="/admins" element={<Admins />} />
+        <Route path="/assistant" element={<Assistant />} />
       </Route>
     </>,
   ),

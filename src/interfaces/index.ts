@@ -12,6 +12,7 @@ export interface IColumn<T> {
   key: keyof T;
   header: string;
   render?: (row: T) => ReactNode;
+  exportValue?: (row: T) => string;
 }
 
 export interface IClient {
@@ -47,6 +48,8 @@ export interface IProperty {
   admin_id: number | null;
   property_type_id: number | null;
   type: { name: string } | null;
+  image_url: string | null;
+  description: string | null;
 }
 
 export interface INewProperty {
@@ -165,4 +168,20 @@ export interface IStageDeals {
 export interface IPropertyTypeCount {
   type: string;
   count: number;
+}
+
+export interface IConversation {
+  id: number;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  admin_id: number;
+}
+
+export interface IChatMessage {
+  id: number;
+  conversation_id: number;
+  sender: "admin" | "assistant";
+  content: string;
+  created_at: string;
 }

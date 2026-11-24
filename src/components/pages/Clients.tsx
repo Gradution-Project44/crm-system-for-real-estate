@@ -10,6 +10,7 @@ import { clientFields } from "@/lib/formFields";
 import { addClient } from "@/api";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
+import { buildCsv, downloadFile } from "@/lib/exportCsv";
 
 const columns: IColumn<IClient>[] = [
   { key: "id", header: "ID" },
@@ -32,6 +33,7 @@ const columns: IColumn<IClient>[] = [
     key: "admin",
     header: "Assigned admin",
     render: (row) => row.admin?.full_name ?? "_",
+    exportValue: (row) => row.admin?.full_name ?? "",
   },
   { key: "notes", header: "Notes" },
 ];
@@ -78,6 +80,9 @@ const Clients = () => {
 
     return () => clearTimeout(timer);
   }, [highlightedId, loading, setSearchParams]);
+
+  const handleExport = () =>
+    downloadFile("clients.csv", buildCsv(columns, clients));
 
   const handleSubmit = async (values: Record<string, string>) => {
     if (!admin) throw new Error("Current admin is not loaded");
@@ -140,7 +145,7 @@ const Clients = () => {
         onSubmit={handleEditSubmit}
       />
       <PageHeader title="Clients" description="Manage your clients">
-        <Button variant="brand-outline" size="md">
+        <Button variant="brand-outline" size="md" onClick={handleExport}>
           Export CSV
         </Button>
         <Button variant="brand" size="md" onClick={() => setIsOpen(true)}>

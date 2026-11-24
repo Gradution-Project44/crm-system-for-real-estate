@@ -8,6 +8,7 @@ import { adminFields } from "@/lib/formFields";
 import EntityFormCard from "../shared/EntityFormCard";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
+import { buildCsv, downloadFile } from "@/lib/exportCsv";
 
 const columns: IColumn<IAdmin>[] = [
   { key: "id", header: "ID" },
@@ -52,6 +53,9 @@ const Admins = () => {
 
     loadAdmins();
   }, [refreshKey]);
+
+  const handleExport = () =>
+    downloadFile("admins.csv", buildCsv(columns, admins));
 
   const handleSubmit = async (values: Record<string, string>) => {
     const newAdmin: INewAdmin = {
@@ -110,7 +114,7 @@ const Admins = () => {
           onSubmit={handleEditSubmit}
         />
         {isOwner && (
-          <Button variant="brand-outline" size="md">
+          <Button variant="brand-outline" size="md" onClick={handleExport}>
             Export CSV
           </Button>
         )}

@@ -19,6 +19,7 @@ import EntityFormCard from "../shared/EntityFormCard";
 import { interactionFields, type Field } from "@/lib/formFields";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
+import { buildCsv, downloadFile } from "@/lib/exportCsv";
 
 const columns: IColumn<IInteraction>[] = [
   { key: "id", header: "ID" },
@@ -30,12 +31,14 @@ const columns: IColumn<IInteraction>[] = [
         {row.client?.full_name ?? "_"}
       </span>
     ),
+    exportValue: (row) => row.client?.full_name ?? "",
   },
   { key: "type", header: "Type" },
   {
     key: "admin",
     header: "Assigned admin",
     render: (row) => row.admin?.full_name ?? "_",
+    exportValue: (row) => row.admin?.full_name ?? "",
   },
   {
     key: "created_at",
@@ -99,6 +102,9 @@ const Interactions = () => {
       : field,
   );
 
+  const handleExport = () =>
+    downloadFile("interactions.csv", buildCsv(columns, interactions));
+
   const handleSubmit = async (values: Record<string, string>) => {
     if (!admin) throw new Error("Current admin is not loaded");
 
@@ -155,7 +161,7 @@ const Interactions = () => {
           initialValues={editInitialValues}
           onSubmit={handleEditSubmit}
         />
-        <Button variant="brand-outline" size="md">
+        <Button variant="brand-outline" size="md" onClick={handleExport}>
           Export CSV
         </Button>
         <Button

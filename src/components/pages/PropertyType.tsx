@@ -13,6 +13,7 @@ import { propertyTypeFields } from "@/lib/formFields";
 import EntityFormCard from "../shared/EntityFormCard";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
+import { buildCsv, downloadFile } from "@/lib/exportCsv";
 
 const columns: IColumn<IPropertyType>[] = [
   { key: "id", header: "ID" },
@@ -46,6 +47,9 @@ const PropertyType = () => {
     loadPropertyTypes();
   }, [refreshKey]);
 
+  const handleExport = () =>
+    downloadFile("propertyTypes.csv", buildCsv(columns, propertyTypes));
+
   const handleSubmit = async (values: Record<string, string>) => {
     const newPropertyType: INewPropertyType = {
       name: values.name,
@@ -77,7 +81,7 @@ const PropertyType = () => {
         description="Manage your property types"
       >
         {isOwner && (
-          <Button variant="brand-outline" size="md">
+          <Button variant="brand-outline" size="md" onClick={handleExport}>
             Export CSV
           </Button>
         )}
