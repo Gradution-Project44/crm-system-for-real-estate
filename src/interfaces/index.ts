@@ -36,6 +36,26 @@ export interface INewClient {
   admin_id?: number;
 }
 
+export interface IClientViewing {
+  id: number;
+  scheduled_at: string;
+  status: string;
+  property: { title: string } | null;
+}
+
+export interface IClientInteraction {
+  id: number;
+  type: string;
+  notes: string | null;
+  created_at: string;
+}
+export interface IClientDeal {
+  id: number;
+  stage: string;
+  amount: number | null;
+  property: { title: string } | null;
+}
+
 export interface IProperty {
   id: number;
   title: string;
@@ -48,7 +68,7 @@ export interface IProperty {
   admin_id: number | null;
   property_type_id: number | null;
   type: { name: string } | null;
-  image_url: string | null;
+  images: string[];
   description: string | null;
 }
 
@@ -61,6 +81,21 @@ export interface INewProperty {
   status: string;
   property_type_id: number;
   admin_id: number;
+  images: string[];
+}
+
+export interface IPropertyViewing {
+  id: number;
+  scheduled_at: string;
+  status: string;
+  client: { full_name: string } | null;
+}
+
+export interface IPropertyDeal {
+  id: number;
+  stage: string;
+  amount: number | null;
+  client: { full_name: string } | null;
 }
 
 export interface IPropertyType {
@@ -184,4 +219,25 @@ export interface IChatMessage {
   sender: "admin" | "assistant";
   content: string;
   created_at: string;
+}
+
+export interface IViewingRequest {
+  id: number;
+  scheduled_at: string;
+  notes: string | null;
+  created_at: string;
+  client: { full_name: string; phone: string } | null;
+  property: { title: string } | null;
+}
+
+export interface INotificationItemProps {
+  request: IViewingRequest;
+  onApprove: (id: number, scheduled_at?: string) => Promise<void>;
+  onReject: (id: number) => Promise<void>;
+}
+
+export interface IImageUploaderProps {
+  value: string[];
+  onChange: (urls: string[]) => void;
+  max?: number;
 }

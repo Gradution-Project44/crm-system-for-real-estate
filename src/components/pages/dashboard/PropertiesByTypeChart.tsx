@@ -12,6 +12,7 @@ const TYPE_COLORS: Record<string, string> = {
   Apartment: "#0b4f4a",
   Villa: "#a87b4f",
   Shop: "#9bc4b0",
+  Land: "#7a6a8f",
 };
 
 const FALLBACK_COLOR = "#9ca3af";

@@ -32,7 +32,7 @@ const ConversationList = ({
         <button
           type="button"
           onClick={onNew}
-          className="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#0B4F4A] text-sm font-semibold text-white transition-colors hover:bg-[#0d5f59]"
+          className="flex cursor-pointer h-9 items-center justify-center gap-1.5 rounded-lg bg-[#0B4F4A] text-sm font-semibold text-white transition-colors hover:bg-[#0d5f59]"
         >
           <Plus size={16} /> New chat
         </button>

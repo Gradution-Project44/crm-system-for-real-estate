@@ -22,6 +22,9 @@ import { viewingFields, type Field } from "@/lib/formFields";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 import { buildCsv, downloadFile } from "@/lib/exportCsv";
+import { Link } from "react-router";
+import TableSkeleton from "../UI/skeleton/TableSkeleton";
+import { StatusBadge } from "../shared/StatusBadge";
 
 const columns: IColumn<IViewing>[] = [
   { key: "id", header: "ID" },
@@ -29,15 +32,25 @@ const columns: IColumn<IViewing>[] = [
     key: "client",
     header: "Client",
     render: (row) => (
-      <span className="font-semibold text-[#0B4F4A]">
+      <Link
+        to={`/clients/${row.id}`}
+        className="font-semibold text-[#0B4F4A] hover:underline"
+      >
         {row.client?.full_name ?? "_"}
-      </span>
+      </Link>
     ),
   },
   {
     key: "property",
     header: "Property",
-    render: (row) => row.property?.title ?? "_",
+    render: (row) => (
+      <Link
+        to={`/properties/${row.id}`}
+        className="font-semibold text-[#0B4F4A] hover:underline"
+      >
+        {row.property?.title ?? "_"}
+      </Link>
+    ),
     exportValue: (row) => row.property?.title ?? "",
   },
   {
@@ -60,7 +73,11 @@ const columns: IColumn<IViewing>[] = [
     header: "Created at",
     render: (row) => new Date(row.created_at).toLocaleDateString("en-US"),
   },
-  { key: "status", header: "Status" },
+  {
+    key: "status",
+    header: "Status",
+    render: (row) => <StatusBadge value={row.status} />,
+  },
   { key: "notes", header: "Notes" },
 ];
 
@@ -216,8 +233,8 @@ const Viewings = () => {
           Add Viewing
         </Button>
       </PageHeader>
-      {loading && <p>Loading...</p>}
-      {error && <p>{error}</p>}
+      {loading && <TableSkeleton columns={7} rows={10} />}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <DataTable

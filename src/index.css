@@ -355,3 +355,22 @@ p {
     margin-top: 8px;
   }
 }
+
+@keyframes row-highlight {
+  0% {
+    background-color: transparent;
+  }
+  25% {
+    background-color: #f1ece3;
+  }
+  75% {
+    background-color: #f1ece3;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.row-highlight {
+  animation: row-highlight 1.8s ease-in-out 0.2s both;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { IChatMessage } from "@/interfaces";
+import { Bot } from "lucide-react";
 
 interface IProps {
   messages: IChatMessage[];
@@ -70,7 +71,7 @@ const AssistantRow = ({
           danger ? "bg-[#a23b36]" : "bg-[#0B4F4A]"
         }`}
       >
-        {danger ? "!" : "M"}
+        {danger ? "!" : <Bot />}
       </div>
       <div
         className={`max-w-[min(720px,88%)] wrap-break-word rounded-2xl rounded-bl-sm border px-3.5 py-2.5 ${

@@ -1,6 +1,9 @@
 import type {
   IAdmin,
   IClient,
+  IClientDeal,
+  IClientInteraction,
+  IClientViewing,
   IDeal,
   IInteraction,
   INewAdmin,
@@ -11,8 +14,11 @@ import type {
   INewPropertyType,
   INewViewing,
   IProperty,
+  IPropertyDeal,
   IPropertyType,
+  IPropertyViewing,
   IViewing,
+  IViewingRequest,
 } from "@/interfaces";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -158,7 +164,8 @@ export const getViewings = async (): Promise<IViewing[]> => {
     .select(
       "*, admin:Admin(full_name), client:Clients(full_name), property:Properties(title)",
     )
-    .order("id");
+    .order("id")
+    .neq("status", "requested");
 
   if (error) throw error;
 
@@ -249,6 +256,7 @@ export const getCurrentAdmin = async (
     .maybeSingle();
 
   if (error) throw error;
+
   return data;
 };
 
@@ -258,6 +266,7 @@ export const addAdmin = async (newAdmin: INewAdmin) => {
   });
 
   if (error) throw error;
+
   return data;
 };
 
@@ -276,5 +285,151 @@ export const DeleteAdmin = async (id: number) => {
   });
 
   if (error) throw error;
+
   return data;
+};
+
+export const getPendingViewings = async (): Promise<IViewingRequest[]> => {
+  const { data, error } = await supabase
+    .from("Viewings")
+    .select(
+      "id, scheduled_at, notes, created_at, client:Clients(full_name, phone), property:Properties(title)",
+    )
+    .eq("status", "requested")
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+
+  return (data ?? []) as unknown as IViewingRequest[];
+};
+
+export const updateViewingRequest = async (
+  id: number,
+  changes: {
+    status: "scheduled" | "cancelled";
+    scheduled_at?: string;
+    admin_id?: number;
+  },
+) => {
+  const { error } = await supabase
+    .from("Viewings")
+    .update(changes)
+    .eq("id", id);
+
+  if (error) throw error;
+};
+
+export const uploadPropertyImage = async (file: File): Promise<string> => {
+  const ext = file.name.split(".").pop();
+  const path = `${crypto.randomUUID()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from("property-images")
+    .upload(path, file, { cacheControl: "3600", upsert: false });
+
+  if (error) throw error;
+
+  return supabase.storage.from("property-images").getPublicUrl(path).data
+    .publicUrl;
+};
+
+export const deletePropertyImage = async (url: string) => {
+  const path = url.split("/").pop();
+  if (!path) return;
+
+  const { error } = await supabase.storage
+    .from("property-images")
+    .remove([path]);
+
+  if (error) throw error;
+};
+
+export const getClientById = async (id: number): Promise<IClient | null> => {
+  const { data, error } = await supabase
+    .from("Clients")
+    .select("*, admin:Admin(full_name)")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const getViewingsByClientId = async (
+  clientId: number,
+): Promise<IClientViewing[]> => {
+  const { data, error } = await supabase
+    .from("Viewings")
+    .select("*, property:Properties(title)")
+    .eq("client_id", clientId)
+    .order("scheduled_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+};
+
+export const getInteractionsByClientId = async (
+  clientId: number,
+): Promise<IClientInteraction[]> => {
+  const { data, error } = await supabase
+    .from("Interactions")
+    .select("*")
+    .eq("client_id", clientId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+};
+
+export const getDealsByClientId = async (
+  clientId: number,
+): Promise<IClientDeal[]> => {
+  const { data, error } = await supabase
+    .from("Deals")
+    .select("*, property:Properties(title)")
+    .eq("client_id", clientId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+};
+
+// ONE property by id, with its type name (same join as getProperties)
+export const getPropertyById = async (
+  id: number,
+): Promise<IProperty | null> => {
+  const { data, error } = await supabase
+    .from("Properties")
+    .select("*, type:PropertyTypes(name)")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const getViewingsByPropertyId = async (
+  propertyId: number,
+): Promise<IPropertyViewing[]> => {
+  const { data, error } = await supabase
+    .from("Viewings")
+    .select("*, client:Clients(full_name)")
+    .eq("property_id", propertyId)
+    .order("scheduled_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+};
+
+export const getDealsByPropertyId = async (
+  propertyId: number,
+): Promise<IPropertyDeal[]> => {
+  const { data, error } = await supabase
+    .from("Deals")
+    .select("*, client:Clients(full_name)")
+    .eq("property_id", propertyId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
 };

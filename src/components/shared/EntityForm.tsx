@@ -6,6 +6,8 @@ import { Label } from "../UI/label";
 import { validate } from "@/validation";
 import type { Field } from "@/lib/formFields";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import ImageUploader from "./ImageUploader";
+import SearchableSelect from "./SearchableSelect";
 
 const nativeFieldClass =
   "w-full rounded-[10px] border border-[#E4DED3] bg-white px-3.5 py-2.5 pr-2.5 " +
@@ -13,6 +15,14 @@ const nativeFieldClass =
   "hover:border-[#cfc7b8] " +
   "focus-visible:border-[#0B4F4A]/45 focus-visible:ring-4 focus-visible:ring-[#f4a20b]/20 " +
   "disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]";
+
+const parseImages = (value: string): string[] => {
+  try {
+    return JSON.parse(value || "[]");
+  } catch {
+    return [];
+  }
+};
 
 interface EntityFormProps {
   fields: Field[];
@@ -33,22 +43,26 @@ const EntityForm = ({
   fields.forEach((field) => {
     emptyValues[field.name] = "";
   });
-  const [formData, setFormData] = useState<Record<string, string>>(
-    initialValues ?? emptyValues,
-  );
+  const [formData, setFormData] = useState<Record<string, string>>({
+    ...emptyValues,
+    ...initialValues,
+  });
   const [errors, setErrors] = useState<Record<string, string>>(emptyValues);
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = Math.max(...fields.map((field) => field.step ?? 1));
   const visibleFields = fields.filter(
     (field) => (field.step ?? 1) === currentStep,
   );
-  const fullWidthFields = ["description", "notes"];
+  const fullWidthFields = ["description", "notes", "images"];
+  const searchableFields = ["client_id", "property_id"];
 
   //Handle save event to validate all fields and set errors if any
   const handleSave = async () => {
     const newErrors: Record<string, string> = {};
 
     fields.forEach((field) => {
+      if (field.type === "images") return;
+
       const error = validate({
         fieldName: field.name,
         value: formData[field.name],
@@ -90,6 +104,7 @@ const EntityForm = ({
       }));
     }
   };
+
   ///Handle blur event to validate the field when it loses focus
   const handleBlur = (
     e: React.FocusEvent<
@@ -104,9 +119,12 @@ const EntityForm = ({
       }),
     }));
   };
+
   const handleNext = () => {
     const stepErrors: Record<string, string> = {};
     visibleFields.forEach((field) => {
+      if (field.type === "images") return;
+
       stepErrors[field.name] = validate({
         fieldName: field.name,
         value: formData[field.name],
@@ -125,6 +143,45 @@ const EntityForm = ({
 
   ///Rendering the input fields based on their type (text, select, textarea)
   const renderInput = (field: Field) => {
+    if (field.type === "images") {
+      return (
+        <ImageUploader
+          value={parseImages(formData[field.name])}
+          onChange={(urls) =>
+            setFormData((prev) => ({
+              ...prev,
+              [field.name]: JSON.stringify(urls),
+            }))
+          }
+        />
+      );
+    }
+
+    if (field.type === "select" && searchableFields.includes(field.name)) {
+      return (
+        <SearchableSelect
+          id={field.name}
+          value={formData[field.name]}
+          options={(field.options ?? []).map((option) =>
+            typeof option === "string"
+              ? { value: option, label: option }
+              : option,
+          )}
+          placeholder={`Select ${field.label.toLowerCase()}`}
+          className={nativeFieldClass}
+          onChange={(value) => {
+            setFormData((prev) => ({ ...prev, [field.name]: value }));
+            if (errors[field.name]) {
+              setErrors((prev) => ({
+                ...prev,
+                [field.name]: validate({ fieldName: field.name, value }),
+              }));
+            }
+          }}
+        />
+      );
+    }
+
     if (field.type === "select") {
       return (
         <select

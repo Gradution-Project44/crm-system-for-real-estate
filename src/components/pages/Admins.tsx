@@ -9,6 +9,8 @@ import EntityFormCard from "../shared/EntityFormCard";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 import { buildCsv, downloadFile } from "@/lib/exportCsv";
+import TableSkeleton from "../UI/skeleton/TableSkeleton";
+import { StatusBadge } from "../shared/StatusBadge";
 
 const columns: IColumn<IAdmin>[] = [
   { key: "id", header: "ID" },
@@ -20,7 +22,11 @@ const columns: IColumn<IAdmin>[] = [
     ),
   },
   { key: "phone", header: "Phone" },
-  { key: "role", header: "Role" },
+  {
+    key: "role",
+    header: "Role",
+    render: (row) => <StatusBadge value={row.role} />,
+  },
   {
     key: "created_at",
     header: "Appointment date",
@@ -124,8 +130,8 @@ const Admins = () => {
           </Button>
         )}
       </PageHeader>
-      {loading && <p>Loading...</p>}
-      {error && <p>{error}</p>}
+      {loading && <TableSkeleton columns={7} rows={5} />}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <DataTable

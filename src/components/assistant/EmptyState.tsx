@@ -26,7 +26,7 @@ const EmptyState = ({ onPick }: IProps) => {
               key={example}
               type="button"
               onClick={() => onPick(example)}
-              className="rounded-[10px] border border-[#E4DED3] bg-white p-3 text-left text-sm font-medium transition-colors hover:border-[#C8793B] hover:bg-[#faeee0]"
+              className="rounded-[10px] cursor-pointer border border-[#E4DED3] bg-white p-3 text-left text-sm font-medium transition-colors hover:border-[#C8793B] hover:bg-[#faeee0]"
             >
               {example}
             </button>

@@ -14,6 +14,7 @@ import EntityFormCard from "../shared/EntityFormCard";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 import { buildCsv, downloadFile } from "@/lib/exportCsv";
+import TableSkeleton from "../UI/skeleton/TableSkeleton";
 
 const columns: IColumn<IPropertyType>[] = [
   { key: "id", header: "ID" },
@@ -110,8 +111,8 @@ const PropertyType = () => {
         initialValues={editInitialValues}
         onSubmit={handleEditSubmit}
       />
-      {loading && <p>Loading...</p>}
-      {error && <p>{error}</p>}
+      {loading && <TableSkeleton columns={2} rows={4} />}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <DataTable

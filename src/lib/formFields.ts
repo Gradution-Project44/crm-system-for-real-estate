@@ -16,7 +16,8 @@ export type Field = {
     | "password"
     | "number"
     | "date"
-    | "datetime-local";
+    | "datetime-local"
+    | "images";
   options?: readonly (string | Option)[];
   step?: number;
 };
@@ -58,7 +59,7 @@ export const propertyFields: Field[] = [
   { name: "status", label: "Status", type: "select", options: PROPERTY_STATUS },
   { name: "price", label: "Price", type: "number" },
   { name: "property_type_id", label: "Type", type: "select" },
-  { name: "image_url", label: "Image URL", type: "text" },
+  { name: "images", label: "Images", type: "images" },
   { name: "description", label: "Description", type: "textarea" },
 ];
 

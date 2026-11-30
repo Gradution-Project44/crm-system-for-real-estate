@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { NavLink } from "react-router";
+import useAuth from "@/context/useAuth";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 px-3.5 py-2 rounded-lg whitespace-nowrap hover:bg-white/10 ${isActive ? "bg-white/15 font-semibold shadow-[inset_3px_0_0_#C8793B]" : ""}`;
@@ -20,6 +21,8 @@ const labelClass =
   "opacity-0 group-hover:opacity-100 transition-opacity duration-200";
 
 const Navbar = () => {
+  const { isOwner } = useAuth();
+
   return (
     <nav className="flex flex-col gap-2 bg-[#0B4F4A] absolute w-16 z-50 text-[#F6F3EE] inset-y-0 left-0 overflow-hidden hover:w-55 transition-all duration-200 group">
       <div className="relative h-16 shrink-0">
@@ -77,12 +80,14 @@ const Navbar = () => {
             <span className={labelClass}>Interactions</span>
           </NavLink>
         </li>
-        <li>
-          <NavLink to="/admins" className={navLinkClass}>
-            <Shield className="size-5 shrink-0" />{" "}
-            <span className={labelClass}>Admins</span>
-          </NavLink>
-        </li>
+        {isOwner && (
+          <li>
+            <NavLink to="/admins" className={navLinkClass}>
+              <Shield className="size-5 shrink-0" />{" "}
+              <span className={labelClass}>Admins</span>
+            </NavLink>
+          </li>
+        )}
         <li aria-hidden="true" className="my-3">
           <div className="mx-2  border-t border-[#F6F3EE]/30" />
         </li>

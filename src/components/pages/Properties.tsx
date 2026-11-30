@@ -15,20 +15,33 @@ import { useEffect, useState } from "react";
 import { Button } from "../UI/button";
 import PageHeader from "../shared/PageHeader";
 import DataTable from "../shared/DataTable";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import EntityFormCard from "../shared/EntityFormCard";
 import { propertyFields, type Field } from "@/lib/formFields";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 import { buildCsv, downloadFile } from "@/lib/exportCsv";
+import TableSkeleton from "../UI/skeleton/TableSkeleton";
+import { StatusBadge } from "../shared/StatusBadge";
 
 const columns: IColumn<IProperty>[] = [
   { key: "id", header: "ID" },
-  { key: "title", header: "Title" },
+  {
+    key: "title",
+    header: "Title",
+    render: (row) => (
+      <Link
+        to={`/properties/${row.id}`}
+        className="font-semibold text-[#0B4F4A] hover:underline"
+      >
+        {row.title}
+      </Link>
+    ),
+  },
   {
     key: "type",
     header: "Type",
-    render: (row) => row.type?.name ?? "_",
+    render: (row) => <StatusBadge value={row.type?.name} />,
     exportValue: (row) => row.type?.name ?? "",
   },
   { key: "address", header: "Location" },
@@ -39,8 +52,17 @@ const columns: IColumn<IProperty>[] = [
   },
   { key: "area_sqm", header: "Area (m²)" },
   { key: "bedrooms", header: "Bedrooms" },
-  { key: "status", header: "Status" },
-  { key: "image_url", header: "Image URL" },
+  {
+    key: "status",
+    header: "Status",
+    render: (row) => <StatusBadge value={row.status} />,
+  },
+  {
+    key: "images",
+    header: "Images",
+    render: (row) => `${row.images?.length ?? 0} photo(s)`,
+    exportValue: (row) => (row.images ?? []).join(" | "),
+  },
   { key: "description", header: "Description" },
 ];
 
@@ -101,7 +123,7 @@ const Properties = () => {
 
     const timer = setTimeout(() => {
       setSearchParams({}, { replace: true });
-    }, 1300);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, [highlightedId, loading, setSearchParams]);
@@ -133,6 +155,7 @@ const Properties = () => {
       status: values.status,
       property_type_id: Number(values.property_type_id),
       admin_id: admin.id,
+      images: JSON.parse(values.images || "[]"),
     };
 
     await AddProperty(newProperty);
@@ -149,6 +172,7 @@ const Properties = () => {
       bedrooms: Number(values.bedrooms),
       status: values.status,
       property_type_id: Number(values.property_type_id),
+      images: JSON.parse(values.images || "[]"),
     };
 
     await UpdateProperty(editingProperty.id, updateProperty);
@@ -163,6 +187,7 @@ const Properties = () => {
         bedrooms: String(editingProperty.bedrooms ?? ""),
         status: editingProperty.status ?? "",
         property_type_id: String(editingProperty.property_type_id ?? ""),
+        images: JSON.stringify(editingProperty.images ?? []),
       }
     : undefined;
 
@@ -195,8 +220,8 @@ const Properties = () => {
           Add Property
         </Button>
       </PageHeader>
-      {loading && <p>Loading...</p>}
-      {error && <p>{error}</p>}
+      {loading && <TableSkeleton columns={7} rows={10} />}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <DataTable

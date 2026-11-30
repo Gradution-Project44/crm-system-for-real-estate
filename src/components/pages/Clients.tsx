@@ -4,13 +4,15 @@ import PageHeader from "../shared/PageHeader";
 import type { IClient, IColumn, INewClient } from "@/interfaces";
 import { useEffect, useState } from "react";
 import { DeleteClient, getClients, UpdateClient } from "@/api";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import EntityFormCard from "../shared/EntityFormCard";
 import { clientFields } from "@/lib/formFields";
 import { addClient } from "@/api";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 import { buildCsv, downloadFile } from "@/lib/exportCsv";
+import TableSkeleton from "../UI/skeleton/TableSkeleton";
+import { StatusBadge } from "../shared/StatusBadge";
 
 const columns: IColumn<IClient>[] = [
   { key: "id", header: "ID" },
@@ -18,12 +20,21 @@ const columns: IColumn<IClient>[] = [
     key: "full_name",
     header: "Name",
     render: (row) => (
-      <span className="font-semibold text-[#0B4F4A]">{row.full_name}</span>
+      <Link
+        to={`/clients/${row.id}`}
+        className="font-semibold text-[#0B4F4A] hover:underline"
+      >
+        {row.full_name}
+      </Link>
     ),
   },
   { key: "phone", header: "Phone" },
   { key: "email", header: "Email" },
-  { key: "status", header: "Status" },
+  {
+    key: "status",
+    header: "Status",
+    render: (row) => <StatusBadge value={row.status} />,
+  },
   {
     key: "created_at",
     header: "Created at",
@@ -66,6 +77,7 @@ const Clients = () => {
     };
     loadClients();
   }, [refreshKey]);
+
   //Scroll to the highlighted row if highlightedId is present in the URL and clear it after 1.3 seconds
   useEffect(() => {
     if (highlightedId === null || loading) return;
@@ -76,7 +88,7 @@ const Clients = () => {
 
     const timer = setTimeout(() => {
       setSearchParams({}, { replace: true });
-    }, 1300);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, [highlightedId, loading, setSearchParams]);
@@ -152,8 +164,8 @@ const Clients = () => {
           Add Client
         </Button>
       </PageHeader>
-      {loading && <p>Loading...</p>}
-      {error && <p>{error}</p>}
+      {loading && <TableSkeleton columns={7} rows={10} />}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <DataTable

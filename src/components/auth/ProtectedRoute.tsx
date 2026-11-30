@@ -1,6 +1,7 @@
 import useAuth from "@/context/useAuth";
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
+import { RootSkeleton } from "../UI/skeleton/RootSkeleton";
 
 interface IProps {
   redirectPath: string;
@@ -10,7 +11,7 @@ interface IProps {
 const ProtectedRoute = ({ redirectPath, children }: IProps) => {
   const { session, loading } = useAuth();
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <RootSkeleton />;
   if (!session) return <Navigate to={redirectPath} replace />;
   return children;
 };

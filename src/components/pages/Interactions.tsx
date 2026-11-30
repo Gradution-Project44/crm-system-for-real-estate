@@ -20,6 +20,9 @@ import { interactionFields, type Field } from "@/lib/formFields";
 import useAuth from "@/context/useAuth";
 import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 import { buildCsv, downloadFile } from "@/lib/exportCsv";
+import { Link } from "react-router";
+import TableSkeleton from "../UI/skeleton/TableSkeleton";
+import { StatusBadge } from "../shared/StatusBadge";
 
 const columns: IColumn<IInteraction>[] = [
   { key: "id", header: "ID" },
@@ -27,13 +30,20 @@ const columns: IColumn<IInteraction>[] = [
     key: "client",
     header: "Client",
     render: (row) => (
-      <span className="font-semibold text-[#0B4F4A]">
+      <Link
+        to={`/clients/${row.id}`}
+        className="font-semibold text-[#0B4F4A] hover:underline"
+      >
         {row.client?.full_name ?? "_"}
-      </span>
+      </Link>
     ),
     exportValue: (row) => row.client?.full_name ?? "",
   },
-  { key: "type", header: "Type" },
+  {
+    key: "type",
+    header: "Type",
+    render: (row) => <StatusBadge value={row.type} />,
+  },
   {
     key: "admin",
     header: "Assigned admin",
@@ -174,8 +184,8 @@ const Interactions = () => {
           Add Interaction
         </Button>
       </PageHeader>
-      {loading && <p>Loading...</p>}
-      {error && <p>{error}</p>}
+      {loading && <TableSkeleton columns={7} rows={10} />}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <DataTable

@@ -1,13 +1,17 @@
+import OwnerRoute from "@/components/auth/OwnerRoute";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Admins from "@/components/pages/Admins";
 import Assistant from "@/components/pages/Assistant";
+import ClientDetails from "@/components/pages/ClientDetails";
 import Clients from "@/components/pages/Clients";
 import Dashboard from "@/components/pages/Dashboard";
 import Deals from "@/components/pages/Deals";
 import Interactions from "@/components/pages/Interactions";
 import RootLayout from "@/components/pages/Layout";
 import Login from "@/components/pages/Login";
+import PageNotFound from "@/components/pages/PageNotFound";
 import Properties from "@/components/pages/Properties";
+import PropertyDetails from "@/components/pages/PropertyDetails";
 import PropertyType from "@/components/pages/PropertyType";
 import Viewings from "@/components/pages/Viewings";
 import {
@@ -36,8 +40,18 @@ const router = createBrowserRouter(
         <Route path="/deals" element={<Deals />} />
         <Route path="/viewings" element={<Viewings />} />
         <Route path="/interactions" element={<Interactions />} />
-        <Route path="/admins" element={<Admins />} />
+        <Route
+          path="/admins"
+          element={
+            <OwnerRoute>
+              <Admins />
+            </OwnerRoute>
+          }
+        />
         <Route path="/assistant" element={<Assistant />} />
+        <Route path="/clients/:id" element={<ClientDetails />} />
+        <Route path="/properties/:id" element={<PropertyDetails />} />
+        <Route path="*" element={<PageNotFound />} />
       </Route>
     </>,
   ),

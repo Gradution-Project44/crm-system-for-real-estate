@@ -18,7 +18,7 @@ export const convertArabicDigits = (text: string): string =>
   );
 
 const MIN_LENGTH = 2;
-const MAX_RESULTS = 5;
+export const SEARCH_PAGE_SIZE = 10;
 
 const prepare = (text: string | null | undefined): string =>
   normalizeText(convertArabicDigits(text ?? ""));
@@ -39,7 +39,6 @@ export const searchAll = (
 
   const clientResults = clients
     .filter((c) => matches(q, [c.full_name, c.phone, c.email]))
-    .slice(0, MAX_RESULTS)
     .map(
       (c): ISearchResult => ({
         id: c.id,
@@ -51,7 +50,6 @@ export const searchAll = (
 
   const propertyResults = properties
     .filter((p) => matches(q, [p.title, p.address, p.type?.name]))
-    .slice(0, MAX_RESULTS)
     .map(
       (p): ISearchResult => ({
         id: p.id,
