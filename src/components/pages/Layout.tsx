@@ -11,7 +11,7 @@ const RootLayout = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl p-8 max-[900px]:p-5">
+          <div className="max-w-7xl p-8 max-[900px]:p-5 2xl:max-w-none 2xl:p-10">
             <Outlet />
           </div>
         </main>

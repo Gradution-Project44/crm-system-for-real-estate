@@ -23,7 +23,7 @@ const headClass =
   "h-auto px-6 bg-[#F6F3EE] text-left text-xs font-semibold uppercase tracking-[0.04em] text-[#52625F]";
 
 const cellClass =
-  "px-6 py-3.5 border-t border-[#E4DED3] max-w-[260px] truncate text-[#15302D]";
+  "px-6 py-3.5 border-t border-[#E4DED3] max-w-[15rem] 2xl:max-w-[22rem] truncate text-[#15302D]";
 
 const arrowClass =
   "inline-flex size-7 cursor-pointer items-center justify-center rounded-md border border-[#E4DED3] " +

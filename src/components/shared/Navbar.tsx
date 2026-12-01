@@ -29,7 +29,7 @@ const Navbar = () => {
         <img
           src={markLogo}
           alt="Mawtin"
-          className="absolute left-3 top-1/2 h-10 -translate-y-1/2 opacity-100 group-hover:opacity-0 transition-opacity duration-200"
+          className="absolute left-3 top-1/2 h-10 w-10 -translate-y-1/2 object-contain opacity-100 group-hover:opacity-0 transition-opacity duration-200"
         />
         <img
           src={fullLogo}
@@ -37,7 +37,7 @@ const Navbar = () => {
           className="absolute left-3 top-1/2 h-10 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
         />
       </div>
-      <ul>
+      <ul className="mx-2 flex flex-col gap-1">
         <li>
           <NavLink to="/" end className={navLinkClass}>
             <LayoutDashboard className="size-5 shrink-0" />
@@ -89,7 +89,7 @@ const Navbar = () => {
           </li>
         )}
         <li aria-hidden="true" className="my-3">
-          <div className="mx-2  border-t border-[#F6F3EE]/30" />
+          <div className="border-t border-[#F6F3EE]/30" />
         </li>
         <li>
           <NavLink to="/assistant" className={navLinkClass}>

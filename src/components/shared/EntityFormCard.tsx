@@ -24,7 +24,7 @@ const EntityFormCard = ({
 }: EntityFormCardProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-2xl 2xl:max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             <span className="font-semibold text-2xl text-[#0B4F4A]">

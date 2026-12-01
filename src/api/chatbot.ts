@@ -12,18 +12,18 @@ export class ChatApiError extends Error {
   }
 }
 
-export async function getConversations(): Promise<IConversation[]> {
+export const getConversations = async (): Promise<IConversation[]> => {
   const { data, error } = await supabase
     .from("Conversations")
     .select("*")
     .order("updated_at", { ascending: false });
   if (error) throw error;
   return data ?? [];
-}
+};
 
-export async function getMessages(
+export const getMessages = async (
   conversationId: number,
-): Promise<IChatMessage[]> {
+): Promise<IChatMessage[]> => {
   const { data, error } = await supabase
     .from("Messages")
     .select("*")
@@ -31,18 +31,18 @@ export async function getMessages(
     .order("id");
   if (error) throw error;
   return (data ?? []) as IChatMessage[];
-}
+};
 
 // The messages are deleted automatically (ON DELETE CASCADE)
-export async function removeConversation(id: number): Promise<void> {
+export const removeConversation = async (id: number): Promise<void> => {
   const { error } = await supabase.from("Conversations").delete().eq("id", id);
   if (error) throw error;
-}
+};
 
-export async function sendChatMessage(
+export const sendChatMessage = async (
   message: string,
   conversationId: number | null,
-): Promise<{ conversation_id: number; reply: string }> {
+): Promise<{ conversation_id: number; reply: string }> => {
   const { data, error } = await supabase.functions.invoke("chatbot", {
     body: { message, conversation_id: conversationId },
   });
@@ -61,4 +61,4 @@ export async function sendChatMessage(
   }
 
   return data;
-}
+};

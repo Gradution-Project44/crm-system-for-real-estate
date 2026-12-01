@@ -159,7 +159,7 @@ const SearchBar = () => {
           setOpen(true);
         }}
         onFocus={handleFocus}
-        className="w-90 border border-gray-400 rounded-md py-2 px-4 focus:outline-none focus:ring-3"
+        className="w-90 2xl:w-110 border border-gray-400 rounded-md py-2 px-4 focus:outline-none focus:ring-3"
       />
 
       {showDropdown && (

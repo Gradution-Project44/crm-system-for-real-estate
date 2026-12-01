@@ -26,7 +26,7 @@ export function RootSkeleton() {
         </div>
 
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl space-y-6 p-8">
+          <div className="max-w-7xl space-y-6 p-8 2xl:max-w-none 2xl:p-10">
             <div className="space-y-2">
               <SkeletonBox className="h-7 w-48" />
               <SkeletonBox className="h-4 w-72" />
