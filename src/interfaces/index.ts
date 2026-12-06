@@ -1,6 +1,8 @@
 import type { Session } from "@supabase/supabase-js";
 import type { ReactNode } from "react";
 
+export type IAdminClient = Pick<IClient, "id" | "full_name" | "phone">;
+
 export interface IAuthContext {
   session: Session | null;
   loading: boolean;
@@ -240,4 +242,15 @@ export interface IImageUploaderProps {
   value: string[];
   onChange: (urls: string[]) => void;
   max?: number;
+}
+
+export interface IClientTransfer {
+  client_id: number;
+  new_admin_id: number;
+}
+
+export interface ITransferResult {
+  clients: number;
+  deals: number;
+  viewings: number;
 }

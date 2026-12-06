@@ -1,4 +1,4 @@
-import { addAdmin, DeleteAdmin, getAdmins, UpdateAdmin } from "@/api";
+import { addAdmin, getAdmins, UpdateAdmin } from "@/api";
 import type { IAdmin, IColumn, INewAdmin } from "@/interfaces";
 import { useEffect, useState } from "react";
 import PageHeader from "../shared/PageHeader";
@@ -7,10 +7,10 @@ import DataTable from "../shared/DataTable";
 import { adminFields } from "@/lib/formFields";
 import EntityFormCard from "../shared/EntityFormCard";
 import useAuth from "@/context/useAuth";
-import ConfirmDeleteDialog from "../shared/ConfirmDeleteDialog";
 import { buildCsv, downloadFile } from "@/lib/exportCsv";
 import TableSkeleton from "../UI/skeleton/TableSkeleton";
 import { StatusBadge } from "../shared/StatusBadge";
+import DelegateAdminDialog from "../shared/DelegateAdminDialog";
 
 const columns: IColumn<IAdmin>[] = [
   { key: "id", header: "ID" },
@@ -163,18 +163,13 @@ const Admins = () => {
         />
       )}
 
-      <ConfirmDeleteDialog
-        isOpen={deletingAdmin !== null}
+      <DelegateAdminDialog
+        admin={deletingAdmin}
+        admins={admins}
         onOpenChange={(open) => {
           if (!open) setDeletingAdmin(null);
         }}
-        title="Delete Admin"
-        itemName={deletingAdmin?.full_name}
-        onConfirm={async () => {
-          if (!deletingAdmin) return;
-          await DeleteAdmin(deletingAdmin.id);
-          setRefreshKey((k) => k + 1);
-        }}
+        onDeleted={() => setRefreshKey((k) => k + 1)}
       />
     </div>
   );

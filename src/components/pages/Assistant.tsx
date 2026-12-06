@@ -4,7 +4,7 @@ import ChatWindow from "@/components/assistant/ChatWindow";
 import EmptyState from "@/components/assistant/EmptyState";
 import Composer from "@/components/assistant/Composer";
 
-export default function Assistant() {
+const Assistant = () => {
   const chat = useChat();
 
   const selected = chat.conversations.find((c) => c.id === chat.selectedId);
@@ -39,6 +39,7 @@ export default function Assistant() {
             pendingText={chat.pendingText}
             isSending={chat.isSending}
             error={chat.error}
+            animatedId={chat.animatedId}
             onRetry={chat.retry}
           />
         )}
@@ -50,4 +51,6 @@ export default function Assistant() {
       </section>
     </div>
   );
-}
+};
+
+export default Assistant;

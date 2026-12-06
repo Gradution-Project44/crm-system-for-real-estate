@@ -15,8 +15,8 @@ export function useChat() {
   const [pendingText, setPendingText] = useState<string | null>(null); // the message being sent
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null); // an error code such as "rate_limit"
+  const [animatedId, setAnimatedId] = useState<number | null>(null); // the newest assistant reply, shown with the typing effect
 
-  // Load the conversation list once, when the page opens
   useEffect(() => {
     let cancelled = false;
     getConversations()
@@ -32,6 +32,7 @@ export function useChat() {
   const resetStatus = () => {
     setPendingText(null);
     setError(null);
+    setAnimatedId(null);
   };
 
   const selectConversation = async (id: number) => {
@@ -67,13 +68,13 @@ export function useChat() {
 
     setPendingText(clean);
     setError(null);
+    setAnimatedId(null);
     setIsSending(true);
 
     try {
       const { conversation_id } = await sendChatMessage(clean, selectedId);
       setSelectedId(conversation_id);
 
-      // The function already saved both messages: read them back from the database
       try {
         const [freshMessages, freshConversations] = await Promise.all([
           getMessages(conversation_id),
@@ -81,12 +82,16 @@ export function useChat() {
         ]);
         setMessages(freshMessages);
         setConversations(freshConversations);
+
+        const lastReply = [...freshMessages]
+          .reverse()
+          .find((m) => m.sender === "assistant");
+        setAnimatedId(lastReply?.id ?? null);
       } catch (refreshError) {
         console.error(refreshError);
       }
       setPendingText(null);
     } catch (e) {
-      // pendingText stays, so the message is still visible and Retry can send it again
       setError(e instanceof ChatApiError ? e.code : "server_error");
     } finally {
       setIsSending(false);
@@ -104,6 +109,7 @@ export function useChat() {
     pendingText,
     isSending,
     error,
+    animatedId,
     selectConversation,
     newChat,
     deleteConversation,

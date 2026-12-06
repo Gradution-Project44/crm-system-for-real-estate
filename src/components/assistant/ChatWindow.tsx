@@ -1,4 +1,11 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { IChatMessage } from "@/interfaces";
@@ -9,6 +16,7 @@ interface IProps {
   pendingText: string | null;
   isSending: boolean;
   error: string | null;
+  animatedId: number | null;
   onRetry: () => void;
 }
 
@@ -19,7 +27,6 @@ const ERROR_TEXT: Record<string, string> = {
 };
 const DEFAULT_ERROR = "Something went wrong. Please try again.";
 
-// How each Markdown element of the assistant's reply is styled
 const markdownComponents: Components = {
   h3: ({ children }) => (
     <h3 className="mb-1.5 text-sm font-semibold">{children}</h3>
@@ -42,6 +49,38 @@ const markdownComponents: Components = {
   td: ({ children }) => (
     <td className="border border-[#E4DED3] px-2.5 py-1.5">{children}</td>
   ),
+};
+
+const TICK_MS = 30;
+const MAX_TICKS = 120;
+
+const TypewriterMarkdown = ({
+  text,
+  onTick,
+}: {
+  text: string;
+  onTick: () => void;
+}) => {
+  const tokens = useMemo(() => text.match(/\S+\s*/g) ?? [], [text]);
+  const step = Math.max(1, Math.ceil(tokens.length / MAX_TICKS));
+  const [count, setCount] = useState(0);
+  const done = count >= tokens.length;
+
+  useEffect(() => {
+    if (done) return;
+    const timer = setTimeout(() => setCount((c) => c + step), TICK_MS);
+    return () => clearTimeout(timer);
+  }, [count, done, step]);
+
+  useEffect(() => {
+    onTick();
+  }, [count, onTick]);
+
+  return (
+    <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+      {tokens.slice(0, count).join("")}
+    </ReactMarkdown>
+  );
 };
 
 const UserBubble = ({ text }: { text: string }) => {
@@ -91,15 +130,19 @@ const ChatWindow = ({
   pendingText,
   isSending,
   error,
+  animatedId,
   onRetry,
 }: IProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to the newest message whenever something changes
-  useEffect(() => {
+  const scrollToBottom = useCallback(() => {
     const el = containerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, pendingText, isSending, error]);
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, pendingText, isSending, error, scrollToBottom]);
 
   return (
     <div ref={containerRef} className="flex-1 overflow-y-auto px-5.5 py-5">
@@ -109,12 +152,19 @@ const ChatWindow = ({
             <UserBubble key={message.id} text={message.content} />
           ) : (
             <AssistantRow key={message.id}>
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={markdownComponents}
-              >
-                {message.content}
-              </ReactMarkdown>
+              {message.id === animatedId ? (
+                <TypewriterMarkdown
+                  text={message.content}
+                  onTick={scrollToBottom}
+                />
+              ) : (
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={markdownComponents}
+                >
+                  {message.content}
+                </ReactMarkdown>
+              )}
             </AssistantRow>
           ),
         )}
@@ -140,7 +190,7 @@ const ChatWindow = ({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2 h-7.5 rounded-md bg-[#a23b36] px-3 text-sm font-semibold text-[#fbeceb]"
+              className="mt-2 h-7.5 rounded-md cursor-pointer bg-[#a23b36] px-3 text-sm font-semibold text-[#fbeceb]"
             >
               Retry
             </button>

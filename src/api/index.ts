@@ -1,8 +1,10 @@
 import type {
   IAdmin,
+  IAdminClient,
   IClient,
   IClientDeal,
   IClientInteraction,
+  IClientTransfer,
   IClientViewing,
   IDeal,
   IInteraction,
@@ -17,6 +19,7 @@ import type {
   IPropertyDeal,
   IPropertyType,
   IPropertyViewing,
+  ITransferResult,
   IViewing,
   IViewingRequest,
 } from "@/interfaces";
@@ -432,4 +435,30 @@ export const getDealsByPropertyId = async (
 
   if (error) throw error;
   return data ?? [];
+};
+
+export const getClientsByAdminId = async (
+  adminId: number,
+): Promise<IAdminClient[]> => {
+  const { data, error } = await supabase
+    .from("Clients")
+    .select("id, full_name, phone")
+    .eq("admin_id", adminId)
+    .order("full_name");
+
+  if (error) throw error;
+  return data ?? [];
+};
+
+export const transferAdminClients = async (
+  fromAdminId: number,
+  assignments: IClientTransfer[],
+): Promise<ITransferResult> => {
+  const { data, error } = await supabase.rpc("transfer_admin_clients", {
+    p_from_admin_id: fromAdminId,
+    p_assignments: assignments,
+  });
+
+  if (error) throw error;
+  return data as ITransferResult;
 };
