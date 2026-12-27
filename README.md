@@ -21,6 +21,25 @@ The app is login-only. Use this employee demo account:
 |---|---|---|
 | test3@test.com | 123456 | Employee |
 
+---
+
+## Roles and Permissions
+
+The app has two admin roles:
+
+| Capability | Owner | Employee |
+|---|---|---|
+| View all data (clients, properties, deals, viewings, interactions) | Yes | Yes |
+| Add, edit, and delete clients, properties, deals, viewings, and interactions | Yes | Yes |
+| Use the AI assistant and viewing-request notifications | Yes | Yes |
+| View the Admins page | Yes | Read-only |
+| Add, edit, and delete admins | Yes | No |
+| Edit property types | Yes | No |
+
+These rules are enforced in the database with Supabase Row Level Security, not only hidden in the UI.
+
+The demo account is an **Employee** account, so you can test everything except owner-only actions. The Owner account is not public to protect the demo data; it is available on request via LinkedIn or email.
+
 Notes:
 - The data is fake and open for testing. Please be considerate and avoid deleting records.
 - The AI assistant uses a free-tier Gemini quota. If you see a rate-limit message, please try again later.
@@ -122,7 +141,7 @@ yarn dev
 
 ```env
 VITE_SUPABASE_URL=your-supabase-project-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
 **Supabase setup**
