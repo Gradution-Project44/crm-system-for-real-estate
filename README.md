@@ -1,75 +1,141 @@
-# React + TypeScript + Vite
+# Mawtin CRM
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A real estate customer relationship management (CRM) web app. It helps a real estate company manage its clients, properties, deals, viewings, and client interactions in one place, with an AI assistant that turns company data into reports and insights.
 
-Currently, two official plugins are available:
+Built as a graduation project for the Business Information Systems division by a team of 5 students, led by Bassem Essam. All data in the demo is fake.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Live demo:** [mawtin-estates-crm.vercel.app](https://mawtin-estates-crm.vercel.app/login)
 
-## React Compiler
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](#tech-stack)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](#tech-stack)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](#tech-stack)
+[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)](#tech-stack)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Demo Access
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The app is login-only. Use this employee demo account:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Email | Password | Role |
+|---|---|---|
+| test3@test.com | 123456 | Employee |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Notes:
+- The data is fake and open for testing. Please be considerate and avoid deleting records.
+- The AI assistant uses a free-tier Gemini quota. If you see a rate-limit message, please try again later.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+---
 
+## Screenshots
+
+| Dashboard | Properties |
+|---|---|
+| ![Dashboard](docs/screenshots/1000375502.jpg) | ![Properties](docs/screenshots/1000375498.jpg) |
+
+| Deals | Viewings |
+|---|---|
+| ![Deals](docs/screenshots/1000375504.jpg) | ![Viewings](docs/screenshots/1000375503.jpg) |
+
+| AI Assistant | Login |
+|---|---|
+| ![AI Assistant](docs/screenshots/1000375496.jpg) | ![Login](docs/screenshots/1000376615.png) |
+
+---
+
+## Features
+
+**Core CRM**
+- Manage clients, properties, deals, viewings, and interactions with add, edit, delete, and search (Arabic-aware matching)
+- Dashboard with key metrics and charts: deals over time, deals by stage, and properties by type
+- Detail pages for a single client (viewings and interactions) and a single property
+- Multiple property images uploaded to Supabase Storage
+- CSV export from every table
+- Loading skeletons, a custom 404 page, and a light/dark theme
+
+**Roles and security**
+- Supabase Auth with role-based access: owner and employee admins
+- Row Level Security (RLS) policies on all tables
+- Admin deletion flow that reassigns the deleted admin's records to another admin
+
+**Website integration**
+- Viewing requests and contact messages from the company's customer website arrive in the CRM
+- A notifications bell with a live pending count (Supabase Realtime) where an admin can approve, reject, or edit a request
+
+**AI assistant**
+- A chat page where admins ask for sales reports, property reports, and client-notes analysis, in Arabic or English
+- Powered by Gemini through a Supabase Edge Function using **tool calling**: figures are computed in code, not by the model
+- The function runs with the asking admin's own token, so RLS applies to every tool
+- Private conversation history per admin, Markdown replies, error handling with retry, and a fallback across several models when one hits its limit
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router |
+| Backend | Supabase: PostgreSQL, Auth, Realtime, Storage, Edge Functions |
+| AI | Google Gemini API with tool calling |
+| Tools | Yarn, Git, VS Code, Postman |
+| Deployment | Vercel (frontend), Supabase (backend) |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[React + TypeScript app] -->|Auth, queries, Storage| B[(Supabase<br/>PostgreSQL + RLS)]
+    A -->|Realtime subscription| B
+    A -->|Chat message + user token| C[Edge Function]
+    C -->|Tool calls under user's RLS| B
+    C -->|Prompt + tools| D[Gemini API]
+    E[Customer website] -->|Viewing requests, contact messages| B
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Database
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Main entities: **Admin, Clients, Properties, PropertyTypes, Deals, Viewings, Interactions**, plus **Conversations** and **Messages** for the AI assistant's chat history.
 
+---
+
+## Getting Started
+
+**Prerequisites:** Node.js, Yarn, and a Supabase project.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Gradution-Project44/crm-system-for-real-estate.git
+cd crm-system-for-real-estate
+
+# 2. Install dependencies
+yarn install
+
+# 3. Create a .env file (see below), then start the dev server
+yarn dev
 ```
+
+**Environment variables** (`.env`)
+
+```env
+VITE_SUPABASE_URL=your-supabase-project-url
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
+
+**Supabase setup**
+- Create the tables listed in [Database](#database) and enable RLS with the project's policies
+- Create a public Storage bucket named `property-images`
+- Enable Realtime for the `Viewings` table (Database > Publications)
+- For the AI assistant, deploy the chatbot Edge Function and add the secret `GEMINI_API_KEY` in Supabase Edge Functions secrets
+
+Never commit your keys or the `.env` file.
+
+---
+
+## Author
+
+**Bassem Essam**, Team Lead and main developer
+[LinkedIn](https://www.linkedin.com/in/bassem-elgayar-8ba2b41aa) | [GitHub](https://github.com/bassemessam632-svg)
