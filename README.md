@@ -46,6 +46,14 @@ Notes:
 
 ---
 
+## Customer Website
+
+The CRM works with a public website where visitors browse properties, request viewings, and contact the company. Viewing requests appear in the CRM notifications for approval.
+
+[Visit the website](https://mawtin-estates.vercel.app/) | [Source code](https://github.com/Gradution-Project44/mawtin-real-estate-website)
+
+---
+
 ## Screenshots
 
 | Dashboard | Properties |
