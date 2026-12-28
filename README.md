@@ -50,15 +50,15 @@ Notes:
 
 | Dashboard | Properties |
 |---|---|
-| ![Dashboard](docs/screenshots/1000375502.jpg) | ![Properties](docs/screenshots/1000375498.jpg) |
+| ![Dashboard](https://github.com/user-attachments/assets/aa8f77be-6a6e-4cc9-a649-22741e7603c6) | ![Properties](https://github.com/user-attachments/assets/7a670fe2-9f4e-4765-af69-d27f93923f6a) |
 
 | Deals | Viewings |
 |---|---|
-| ![Deals](docs/screenshots/1000375504.jpg) | ![Viewings](docs/screenshots/1000375503.jpg) |
+| ![Deals](https://github.com/user-attachments/assets/799b3a23-b34c-40d1-94fa-cebcc10a22d9) | ![Viewings](https://github.com/user-attachments/assets/4613f127-50d4-47e6-9337-a02b0d92e6d2) |
 
 | AI Assistant | Login |
 |---|---|
-| ![AI Assistant](docs/screenshots/1000375496.jpg) | ![Login](docs/screenshots/1000376615.png) |
+| ![AI Assistant](https://github.com/user-attachments/assets/547a42cf-f961-4afb-ac2f-a1a0e8a4c65d) | ![Login](https://github.com/user-attachments/assets/7bf0237a-25da-4077-90d3-cc713529a88a) |
 
 ---
 
