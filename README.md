@@ -4,7 +4,7 @@ A real estate customer relationship management (CRM) web app. It helps a real es
 
 Built as a graduation project for the Business Information Systems division by a team of 5 students, led by Bassem Essam. All data in the demo is fake.
 
-**Live demo:** [mawtin-estates-crm.vercel.app](https://mawtin-estates-crm.vercel.app/login)
+**Live demo:** [mawtin-estates-crm.vercel.app](https://mawtin-estates-crm.vercel.app)
 
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](#tech-stack)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](#tech-stack)
