@@ -1,15 +1,24 @@
+<div align="center">
+
 # Mawtin CRM
 
-A real estate customer relationship management (CRM) web app. It helps a real estate company manage its clients, properties, deals, viewings, and client interactions in one place, with an AI assistant that turns company data into reports and insights.
+**Real estate CRM with real-time notifications and an AI assistant**
 
-Built as a graduation project for the Business Information Systems division by a team of 5 students, led by Bassem Essam. All data in the demo is fake.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_CRM-0B4F4A?style=for-the-badge)](https://mawtin-estates-crm.vercel.app/)
 
-**Live demo:** [mawtin-estates-crm.vercel.app](https://mawtin-estates-crm.vercel.app)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)
 
-[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](#tech-stack)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](#tech-stack)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](#tech-stack)
-[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)](#tech-stack)
+</div>
+
+---
+
+A real estate company manages its clients, properties, deals, viewings, and interactions in one place, with an AI assistant that turns company data into reports and insights.
+
+Built as a graduation project (Business Information Systems) by a team of 5 students, led by Bassem Essam. All demo data is fake.
 
 ---
 
